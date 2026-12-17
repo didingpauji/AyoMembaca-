@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Ayo Membaca! - Belajar Suku Kata Anak</title>
+    
+    <!-- Google Fonts: Fredoka & Nunito untuk tipografi bulat & ramah anak -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDFBF7',
+                        softBlue: '#A8D8EA',
+                        softPink: '#FFAAA5',
+                        softMint: '#B8E0D2',
+                        softPeach: '#FFD3B6',
+                        softLavender: '#D4C1EC',
+                        softYellow: '#FFF3B0',
+                        softSage: '#CDEAC0',
+                        ink: '#3D405B',
+                        inkLight: '#6B708E',
+                    },
+                    boxShadow: {
+                        'soft': '0 8px 20px -4px rgba(61, 64, 91, 0.08)',
+                        'btn': '0 6px 0px rgba(61, 64, 91, 0.14)',
+                        'btn-pressed': '0 2px 0px rgba(61, 64, 91, 0.14)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Mencegah efek highlight tap default di iOS & Android */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #FDFBF7;
+            color: #3D405B;
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Pola latar belakang titik-titik pastel halus */
+        .bg-pastel-dots {
+            background-image: radial-gradient(#E8E2D5 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        /* Animasi tombol membal saat ditekan */
+        .btn-bounce {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .btn-bounce:active {
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 2px 0px rgba(61, 64, 91, 0.14);
+        }
+
+        /* Animasi melayang lembut untuk ilustrasi */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        /* Animasi pop saat suku kata diketuk atau berhasil */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Animasi getar lembut jika jawaban belum tepat */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.4s ease-in-out;
+        }
+
+        /* Canvas Konfeti di atas layar tanpa menghalangi sentuhan */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-pastel-dots min-h-screen flex flex-col justify-between">
+
+    <!-- Canvas untuk efek perayaan konfeti/bintang -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- HEADER / NAVIGASI ATAS -->
+    <header class="w-full max-w-3xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between">
+        <button id="btnHome" onclick="goHome()" class="hidden btn-bounce bg-white border-2 border-softBlue text-ink font-display font-semibold px-4 py-2 rounded-2xl shadow-btn flex items-center gap-2 text-base sm:text-lg">
+            <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>Menu</span>
+        </button>
+
+        <div id="headerTitle" class="flex items-center gap-2 mx-auto">
+            <span class="bg-softYellow border-2 border-amber-200 px-3 py-1 rounded-full font-display font-bold text-ink text-base sm:text-xl shadow-sm">
+                🌈 Ayo Membaca!
+            </span>
+        </div>
+
+        <!-- Indikator Bintang / Skor -->
+        <div id="starCounter" class="hidden bg-white border-2 border-softYellow px-3.5 py-1.5 rounded-2xl shadow-sm flex items-center gap-1.5">
+            <svg class="w-6 h-6 text-amber-400 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span id="starCountText" class="font-display font-bold text-lg text-ink">0</span>
+        </div>
+    </header>
+
+    <!-- BANNER PERINGATAN LEMBUT JIKA SUARA ID-ID TIDAK TERSEDIA -->
+    <div id="voiceWarningBanner" class="hidden w-full max-w-3xl mx-auto px-4 mt-1">
+        <div class="bg-softYellow/90 border-2 border-amber-200 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-ink shadow-sm">
+            <div class="flex items-center gap-2">
+                <span>🔔</span>
+                <span>Suara Bahasa Indonesia (id-ID) belum terpasang di perangkat ini. Suara pemandu memakai suara bawaan.</span>
+            </div>
+            <button onclick="document.getElementById('voiceWarningBanner').classList.add('hidden')" class="px-2 py-0.5 bg-white/80 rounded-lg text-inkLight hover:text-ink">✕</button>
+        </div>
+    </div>
+
+    <!-- KONTEN UTAMA (DINAMIS ANTAR LAYAR) -->
+    <main class="w-full max-w-3xl mx-auto px-4 py-2 flex-1 flex flex-col justify-center">
+
+        <!-- ========================================== -->
+        <!-- 1. LAYAR MENU UTAMA (HOME SCREEN)          -->
+        <!-- ========================================== -->
+        <section id="screenHome" class="animate-pop flex flex-col items-center text-center space-y-4 my-auto py-2">
+            
+            <!-- Ilustrasi Sampul Buku Cerita -->
+            <div class="w-36 h-36 sm:w-44 sm:h-44 bg-white rounded-full p-3.5 shadow-soft border-4 border-softMint flex items-center justify-center animate-float">
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Latar Lingkaran Pastel -->
+                    <circle cx="100" cy="100" r="88" fill="#F0F9F6"/>
+                    <!-- Awan lembut -->
+                    <path d="M45 65 Q52 52 65 55 Q75 45 88 55 Q98 55 98 65 Z" fill="#FFFFFF"/>
+                    <path d="M125 50 Q132 40 142 43 Q150 35 160 43 Q168 43 168 50 Z" fill="#FFFFFF"/>
+                    <!-- Buku Terbuka -->
+                    <path d="M35 135 Q68 122 100 135 L100 165 Q68 152 35 165 Z" fill="#A8D8EA" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M165 135 Q132 122 100 135 L100 165 Q132 152 165 165 Z" fill="#FFAAA5" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M42 130 Q71 118 100 130 L100 158 Q71 146 42 158 Z" fill="#FFFFFF" stroke="#3D405B" stroke-width="2.5"/>
+                    <path d="M158 130 Q129 118 100 130 L100 158 Q129 146 158 158 Z" fill="#FFFFFF" stroke="#3D405B" stroke-width="2.5"/>
+                    <!-- Anak Ceria Membaca -->
+                    <circle cx="100" cy="86" r="28" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <!-- Rambut -->
+                    <path d="M72 82 C72 55, 128 55, 128 82 C122 68, 78 68, 72 82 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="100" cy="54" r="8" fill="#FFAAA5" stroke="#3D405B" stroke-width="2.5"/>
+                    <!-- Mata & Senyum -->
+                    <circle cx="90" cy="86" r="3" fill="#3D405B"/>
+                    <circle cx="110" cy="86" r="3" fill="#3D405B"/>
+                    <circle cx="84" cy="92" r="4" fill="#FFAAA5" opacity="0.6"/>
+                    <circle cx="116" cy="92" r="4" fill="#FFAAA5" opacity="0.6"/>
+                    <path d="M93 95 Q100 103 107 95" fill="none" stroke="#3D405B" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Huruf melayang -->
+                    <text x="52" y="95" font-family="Fredoka" font-weight="bold" font-size="18" fill="#5B9BD5">A</text>
+                    <text x="138" y="92" font-family="Fredoka" font-weight="bold" font-size="18" fill="#E07A5F">B</text>
+                    <text x="100" y="40" font-family="Fredoka" font-weight="bold" font-size="16" fill="#6BBF9B">C</text>
+                </svg>
+            </div>
+
+            <div class="space-y-1 max-w-md">
+                <h1 class="font-display font-bold text-2xl sm:text-4xl text-ink tracking-tight">
+                    Belajar Membaca 100 Kata
+                </h1>
+                <p class="text-inkLight font-semibold text-sm sm:text-base">
+                    Belajar suku kata, susun kata, dan lengkapi cerita pendek bergambar!
+                </p>
+            </div>
+
+            <!-- Pilihan Mode Permainan (3 Mode: Belajar Baca, Susun Kata, Cerita Pendek) -->
+            <div class="w-full max-w-lg bg-white/95 p-2 rounded-3xl shadow-soft border-2 border-stone-200/80 grid grid-cols-3 gap-1.5 sm:gap-2">
+                <button id="selectModeRead" onclick="setGameMode('read')" class="py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-base transition-all bg-softBlue text-ink shadow-sm border-2 border-sky-300 flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <span class="text-lg sm:text-xl">📖</span>
+                    <span>Belajar Baca</span>
+                </button>
+                <button id="selectModeQuiz" onclick="setGameMode('quiz')" class="py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-base transition-all bg-transparent text-inkLight hover:bg-stone-100 border-2 border-transparent flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <span class="text-lg sm:text-xl">🧩</span>
+                    <span>Susun Kata</span>
+                </button>
+                <button id="selectModeStory" onclick="setGameMode('story')" class="py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-base transition-all bg-transparent text-inkLight hover:bg-stone-100 border-2 border-transparent flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <span class="text-lg sm:text-xl">📚</span>
+                    <span>Cerita Pendek</span>
+                </button>
+            </div>
+
+            <!-- SUB-PANEL A: PILIHAN 6 KATEGORI KATA (Untuk Mode Baca & Susun Kata) -->
+            <div id="homeCategoryGrid" class="w-full max-w-lg grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+                <!-- 1. Di Rumah -->
+                <button onclick="startCategory('rumah')" class="btn-bounce bg-softPeach border-2 border-orange-200 rounded-3xl p-3.5 shadow-btn flex flex-col items-center justify-center gap-1.5 text-center relative">
+                    <span id="badge-rumah" class="absolute top-2 right-2.5 text-[11px] font-extrabold bg-white/85 px-2 py-0.5 rounded-full text-ink">0/20</span>
+                    <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                        <span class="text-2xl">🏠</span>
+                    </div>
+                    <div class="font-display font-bold text-base sm:text-lg text-ink leading-tight">Di Rumah</div>
+                    <div class="text-xs font-bold text-ink/70">20 Kegiatan</div>
+                </button>
+
+                <!-- 2. Di Sekolah -->
+                <button onclick="startCategory('sekolah')" class="btn-bounce bg-softBlue border-2 border-sky-200 rounded-3xl p-3.5 shadow-btn flex flex-col items-center justify-center gap-1.5 text-center relative">
+                    <span id="badge-sekolah" class="absolute top-2 right-2.5 text-[11px] font-extrabold bg-white/85 px-2 py-0.5 rounded-full text-ink">0/20</span>
+                    <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                        <span class="text-2xl">🏫</span>
+                    </div>
+                    <div class="font-display font-bold text-base sm:text-lg text-ink leading-tight">Di Sekolah</div>
+                    <div class="text-xs font-bold text-ink/70">20 Kegiatan</div>
+                </button>
+
+                <!-- 3. Kebersihan & Kesehatan -->
+                <button onclick="startCategory('kesehatan')" class="btn-bounce bg-softMint border-2 border-emerald-200 rounded-3xl p-3.5 shadow-btn flex flex-col items-center justify-center gap-1.5 text-center relative">
+                    <span id="badge-kesehatan" class="absolute top-2 right-2.5 text-[11px] font-extrabold bg-white/85 px-2 py-0.5 rounded-full text-ink">0/20</span>
+                    <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                        <span class="text-2xl">🧼</span>
+                    </div>
+                    <div class="font-display font-bold text-base sm:text-lg text-ink leading-tight">Sehat & Bersih</div>
+                    <div class="text-xs font-bold text-ink/70">20 Kegiatan</div>
+                </button>
+
+                <!-- 4. Bermain & Hobi -->
+                <button onclick="startCategory('bermain')" class="btn-bounce bg-softPink border-2 border-rose-200 rounded-3xl p-3.5 shadow-btn flex flex-col items-center justify-center gap-1.5 text-center relative">
+                    <span id="badge-bermain" class="absolute top-2 right-2.5 text-[11px] font-extrabold bg-white/85 px-2 py-0.5 rounded-full text-ink">0/20</span>
+                    <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                        <span class="text-2xl">🧸</span>
+                    </div>
+                    <div class="font-display font-bold text-base sm:text-lg text-ink leading-tight">Bermain & Hobi</div>
+                    <div class="text-xs font-bold text-ink/70">20 Kegiatan</div>
+                </button>
+
+                <!-- 5. Alam & Sekitar -->
+                <button onclick="startCategory('alam')" class="btn-bounce bg-softSage border-2 border-lime-200 rounded-3xl p-3.5 shadow-btn flex flex-col items-center justify-center gap-1.5 text-center relative">
+                    <span id="badge-alam" class="absolute top-2 right-2.5 text-[11px] font-extrabold bg-white/85 px-2 py-0.5 rounded-full text-ink">0/20</span>
+                    <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                        <span class="text-2xl">🌻</span>
+                    </div>
+                    <div class="font-display font-bold text-base sm:text-lg text-ink leading-tight">Alam & Sekitar</div>
+                    <div class="text-xs font-bold text-ink/70">20 Kegiatan</div>
+                </button>
+
+                <!-- 6. Semua (100 Kata) -->
+                <button onclick="startCategory('semua')" class="btn-bounce bg-softLavender border-2 border-purple-200 rounded-3xl p-3.5 shadow-btn flex flex-col items-center justify-center gap-1.5 text-center relative">
+                    <span id="badge-semua" class="absolute top-2 right-2.5 text-[11px] font-extrabold bg-white/85 px-2 py-0.5 rounded-full text-ink">0/100</span>
+                    <div class="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                        <span class="text-2xl">🌟</span>
+                    </div>
+                    <div class="font-display font-bold text-base sm:text-lg text-ink leading-tight">Semua Kata</div>
+                    <div class="text-xs font-bold text-ink/70">100 Kegiatan</div>
+                </button>
+            </div>
+
+            <!-- SUB-PANEL B: DAFTAR 10 CERITA PENDEK BERGAMBAR (Muncul saat mode 'Cerita Pendek' dipilih) -->
+            <div id="homeStoryGrid" class="hidden w-full max-w-lg grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 max-h-[42vh] overflow-y-auto pr-1">
+                <!-- Diisi secara dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. LAYAR PERMAINAN (BACA & SUSUN SUKU KATA) -->
+        <!-- ========================================== -->
+        <section id="screenGame" class="hidden flex-col items-center w-full space-y-4 my-auto">
+            
+            <!-- Bar Progres & Switcher Mode Cepat -->
+            <div class="w-full flex items-center justify-between gap-3 bg-white/80 px-4 py-2.5 rounded-2xl border border-stone-200/80 shadow-sm">
+                <span id="categoryBadge" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-full bg-softPeach text-ink">
+                    🏠 Di Rumah
+                </span>
+                
+                <!-- Progress Bar -->
+                <div class="flex-1 bg-stone-200/70 h-3 rounded-full overflow-hidden">
+                    <div id="progressBar" class="bg-emerald-400 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+                
+                <span id="progressText" class="font-display font-bold text-sm text-ink">1 / 10</span>
+            </div>
+
+            <!-- KARTU UTAMA ILUSTRASI & KATA -->
+            <div class="w-full bg-white rounded-[2rem] shadow-soft border-4 border-white p-4 sm:p-6 flex flex-col items-center text-center relative overflow-hidden">
+                
+                <!-- Tombol Putar Suara Kalimat / Kata Utuh di Pojok Kanan Atas Kartu -->
+                <button onclick="speakCurrentWordAndSentence()" aria-label="Dengarkan Suara" class="btn-bounce absolute top-3 right-3 sm:top-4 sm:right-4 bg-softYellow hover:bg-amber-200 border-2 border-amber-300 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-btn flex items-center justify-center text-ink z-10">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                </button>
+
+                <!-- Wadah Ilustrasi SVG Custom -->
+                <div id="illustrationBox" onclick="speakWordOnly()" class="w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-cream border-2 border-stone-100 flex items-center justify-center p-2 mb-3 cursor-pointer active:scale-95 transition-transform">
+                    <!-- SVG akan dirender oleh JavaScript -->
+                </div>
+
+                <!-- ===================================== -->
+                <!-- AREA MODE A: BELAJAR BACA SUKU KATA   -->
+                <!-- ===================================== -->
+                <div id="areaReadMode" class="w-full flex flex-col items-center space-y-3">
+                    <p class="text-xs sm:text-sm font-bold text-inkLight uppercase tracking-wider">
+                        Ketuk kotak suku kata untuk mendengar bunyinya 👇
+                    </p>
+
+                    <!-- Tombol Suku Kata Berwarna Pastel -->
+                    <div id="syllableButtonsContainer" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 my-1">
+                        <!-- Diisi secara dinamis oleh JS -->
+                    </div>
+
+                    <!-- Tombol Gabung Kata Utuh & Kalimat Contoh -->
+                    <div class="pt-1 flex flex-col items-center gap-2 w-full">
+                        <button onclick="speakSyllablesSequentially()" class="btn-bounce bg-softMint/60 hover:bg-softMint border-2 border-emerald-200 px-5 py-2 rounded-2xl font-display font-bold text-xl sm:text-2xl text-ink flex items-center gap-2 shadow-sm">
+                            <span>🔊</span>
+                            <span id="fullWordDisplay">ma-kan</span>
+                        </button>
+                        <p id="sentenceDisplay" class="text-inkLight font-bold text-base sm:text-lg bg-cream px-4 py-2 rounded-2xl border border-stone-200/70 max-w-md">
+                            "Adik sedang makan nasi."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ===================================== -->
+                <!-- AREA MODE B: SUSUN SUKU KATA (KUIS)   -->
+                <!-- ===================================== -->
+                <div id="areaQuizMode" class="hidden w-full flex-col items-center space-y-3">
+                    <p id="quizInstruction" class="text-xs sm:text-sm font-bold text-inkLight uppercase tracking-wider">
+                        Susun suku kata sesuai gambar di atas! 🧩
+                    </p>
+
+                    <!-- Slot Jawaban Kosong -->
+                    <div id="quizSlotsContainer" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 min-h-[68px] p-2 rounded-2xl bg-cream border-2 border-dashed border-stone-300 w-full max-w-md">
+                        <!-- Slot jawaban dirender oleh JS -->
+                    </div>
+
+                    <!-- Kalimat Petunjuk -->
+                    <p id="quizHintSentence" class="text-inkLight font-semibold text-sm sm:text-base italic">
+                        "..."
+                    </p>
+
+                    <!-- Pilihan Potongan Suku Kata Acak -->
+                    <div id="quizChoicesContainer" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-1">
+                        <!-- Tombol pilihan dirender oleh JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TOMBOL NAVIGASI BAWAH (SEBELUMNYA / GANTI MODE / SELANJUTNYA) -->
+            <div class="w-full flex items-center justify-between gap-3 pt-1">
+                <button id="btnPrev" onclick="prevCard()" class="btn-bounce bg-white border-2 border-stone-200 text-ink font-display font-semibold px-4 sm:px-6 py-3.5 rounded-2xl shadow-btn flex items-center gap-1.5 text-base sm:text-lg">
+                    <span>⬅️</span>
+                    <span class="hidden sm:inline">Sebelumnya</span>
+                </button>
+
+                <!-- Tombol Switch Cepat antara Mode Baca dan Mode Susun -->
+                <button id="btnToggleModeQuick" onclick="toggleQuickMode()" class="btn-bounce bg-softLavender/70 border-2 border-purple-200 text-ink font-display font-semibold px-4 py-3.5 rounded-2xl shadow-btn text-sm sm:text-base flex items-center gap-1.5">
+                    <span>🧩</span>
+                    <span id="quickModeLabel">Main Kuis</span>
+                </button>
+
+                <button id="btnNext" onclick="nextCard()" class="btn-bounce bg-softMint border-2 border-emerald-300 text-ink font-display font-bold px-5 sm:px-7 py-3.5 rounded-2xl shadow-btn flex items-center gap-1.5 text-base sm:text-lg">
+                    <span>Lanjut</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. LAYAR CERITA PENDEK (SUSUN SUKU KATA)   -->
+        <!-- ========================================== -->
+        <section id="screenStory" class="hidden flex-col items-center w-full space-y-3.5 my-auto">
+            
+            <!-- Header Progres Adegan Cerita -->
+            <div class="w-full flex items-center justify-between gap-3 bg-white/85 px-4 py-2.5 rounded-2xl border border-stone-200/80 shadow-sm">
+                <span id="storyTitleBadge" class="text-xs sm:text-sm font-display font-bold px-3 py-1 rounded-full bg-softLavender text-ink truncate max-w-[55%]">
+                    📚 Judul Cerita
+                </span>
+                
+                <!-- Progress Bar Adegan -->
+                <div class="flex-1 bg-stone-200/70 h-3 rounded-full overflow-hidden">
+                    <div id="storyProgressBar" class="bg-purple-400 h-full rounded-full transition-all duration-300" style="width: 25%"></div>
+                </div>
+                
+                <span id="storyStepText" class="font-display font-bold text-sm text-ink shrink-0">Adegan 1 / 4</span>
+            </div>
+
+            <!-- KARTU CERITA BERGAMBAR INTERAKTIF -->
+            <div class="w-full bg-white rounded-[2rem] shadow-soft border-4 border-white p-4 sm:p-6 flex flex-col items-center text-center relative overflow-hidden">
+                
+                <!-- Tombol Dengarkan Kalimat Cerita -->
+                <button onclick="speakCurrentStoryScene()" aria-label="Bacakan Cerita" class="btn-bounce absolute top-3 right-3 sm:top-4 sm:right-4 bg-softYellow hover:bg-amber-200 border-2 border-amber-300 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-btn flex items-center justify-center text-ink z-10">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                </button>
+
+                <!-- Ilustrasi Pemandangan Cerita -->
+                <div id="storyIllustrationBox" onclick="speakCurrentStoryScene()" class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl bg-cream border-2 border-stone-100 flex items-center justify-center p-2 mb-3 cursor-pointer active:scale-95 transition-transform">
+                    <!-- SVG Adegan Cerita -->
+                </div>
+
+                <!-- Teks Kalimat Cerita dengan Kata Kunci Ber-slot Suku Kata -->
+                <div id="storySentenceBox" class="w-full bg-cream border-2 border-stone-200/80 rounded-2xl px-4 py-3.5 mb-3 text-lg sm:text-2xl font-display font-semibold text-ink leading-relaxed flex flex-wrap items-center justify-center gap-x-2 gap-y-2">
+                    <!-- Diisi oleh JS: bagian awal kalimat + [slot suku kata] + bagian akhir kalimat -->
+                </div>
+
+                <!-- Petunjuk & Pilihan Suku Kata untuk Melengkapi Cerita -->
+                <p id="storyInstruction" class="text-xs sm:text-sm font-bold text-inkLight uppercase tracking-wider mb-2">
+                    Ketuk suku kata untuk melengkapi cerita! ✨
+                </p>
+
+                <div id="storyChoicesContainer" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                    <!-- Pilihan suku kata dirender oleh JS -->
+                </div>
+            </div>
+
+            <!-- NAVIGASI BAWAH CERITA -->
+            <div class="w-full flex items-center justify-between gap-3 pt-1">
+                <button id="btnStoryPrev" onclick="prevStoryScene()" class="btn-bounce bg-white border-2 border-stone-200 text-ink font-display font-semibold px-4 sm:px-6 py-3.5 rounded-2xl shadow-btn flex items-center gap-1.5 text-base sm:text-lg">
+                    <span>⬅️</span>
+                    <span>Sebelumnya</span>
+                </button>
+
+                <button id="btnStoryNext" onclick="nextStoryScene()" class="btn-bounce bg-softMint border-2 border-emerald-300 text-ink font-display font-bold px-5 sm:px-7 py-3.5 rounded-2xl shadow-btn flex items-center gap-1.5 text-base sm:text-lg">
+                    <span id="btnStoryNextLabel">Adegan Lanjut</span>
+                    <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. LAYAR SELESAI / PERAYAAN AKHIR          -->
+        <!-- ========================================== -->
+        <section id="screenComplete" class="hidden flex-col items-center text-center space-y-5 my-auto bg-white p-6 sm:p-8 rounded-[2rem] shadow-soft border-4 border-softYellow animate-pop">
+            <div class="text-6xl sm:text-7xl animate-bounce">🏆</div>
+            <h2 id="completeTitle" class="font-display font-bold text-3xl sm:text-4xl text-ink">
+                Hebat Sekali!
+            </h2>
+            <p id="completeSubtitle" class="text-inkLight font-bold text-base sm:text-lg max-w-sm">
+                Kamu sudah menyelesaikan semua kegiatan membaca hari ini!
+            </p>
+            <div class="bg-softYellow/60 border-2 border-amber-200 px-6 py-3 rounded-2xl font-display font-bold text-2xl text-ink">
+                ⭐ Total Bintang: <span id="finalStarCount">0</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm pt-2">
+                <button onclick="restartCurrentActivity()" class="btn-bounce flex-1 bg-softBlue border-2 border-sky-300 py-3.5 px-5 rounded-2xl font-display font-bold text-lg text-ink shadow-btn">
+                    🔄 Ulangi Lagi
+                </button>
+                <button onclick="goHome()" class="btn-bounce flex-1 bg-softPeach border-2 border-orange-300 py-3.5 px-5 rounded-2xl font-display font-bold text-lg text-ink shadow-btn">
+                    🏠 Pilih Tema
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER SEDERHANA -->
+    <footer class="w-full text-center py-2 text-xs font-semibold text-inkLight/70">
+        Sentuh gambar atau suku kata untuk mendengarkan suara Bahasa Indonesia 🔊
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT LOGIKA APLIKASI, 100 KOSAKATA, SVG KOMPOSIT, CERITA & AUDIO    -->
+    <!-- ===================================================================== -->
+    <script>
+        // ==========================================
+        // 1. GENERATOR ILUSTRASI SVG PASTEL UNIK (100+ VISUAL)
+        // ==========================================
+        // Ilustrasi kustom utama untuk adegan & kegiatan populer
+        const CUSTOM_SVGS = {
+            makan: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FFF3E6"/>
+                    <rect x="25" y="135" width="150" height="35" rx="12" fill="#FFD3B6" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="100" cy="78" r="28" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M72 74 C72 48, 128 48, 128 74 C120 62, 80 62, 72 74 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="91" cy="78" r="3" fill="#3D405B"/>
+                    <circle cx="109" cy="78" r="3" fill="#3D405B"/>
+                    <path d="M94 88 Q100 95 106 88" fill="#FF8B94" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M68 135 C68 110, 132 110, 132 135 Z" fill="#A8D8EA" stroke="#3D405B" stroke-width="3"/>
+                    <ellipse cx="100" cy="142" rx="34" ry="11" fill="#FFFFFF" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M80 140 Q100 122 120 140 Z" fill="#FFFDF9" stroke="#3D405B" stroke-width="2.5"/>
+                    <path d="M135 125 L148 112" stroke="#3D405B" stroke-width="3.5" stroke-linecap="round"/>
+                    <ellipse cx="151" cy="109" rx="6" ry="4" transform="rotate(-45 151 109)" fill="#D8E2DC" stroke="#3D405B" stroke-width="2.5"/>
+                </svg>`,
+            minum: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#EBF7FC"/>
+                    <circle cx="100" cy="82" r="30" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M70 78 C70 48, 130 48, 130 78 C122 64, 78 64, 70 78 Z" fill="#6D597A" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="90" cy="80" r="3" fill="#3D405B"/>
+                    <circle cx="110" cy="80" r="3" fill="#3D405B"/>
+                    <path d="M62 162 C62 122, 138 122, 138 162 Z" fill="#FFAAA5" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M112 72 L126 95" stroke="#FF8B94" stroke-width="4" stroke-linecap="round"/>
+                    <polygon points="86,95 114,95 110,135 90,135" fill="#A8D8EA" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                    <polygon points="88,108 112,108 110,135 90,135" fill="#72C3E2"/>
+                    <circle cx="85" cy="116" r="8" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="115" cy="116" r="8" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                </svg>`,
+            mandi: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#E8F6F3"/>
+                    <path d="M35 120 L165 120 L155 158 C153 165, 145 168, 135 168 L65 168 C55 168, 47 165, 45 158 Z" fill="#A8D8EA" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="100" cy="88" r="25" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="92" cy="88" r="3" fill="#3D405B"/>
+                    <circle cx="108" cy="88" r="3" fill="#3D405B"/>
+                    <path d="M94 96 Q100 102 106 96" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="88" cy="63" r="10" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="102" cy="60" r="12" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="115" cy="64" r="9" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="52" cy="118" r="11" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="72" cy="116" r="13" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="128" cy="116" r="13" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="148" cy="118" r="11" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="140" cy="104" r="7" fill="#FFF3B0" stroke="#3D405B" stroke-width="2"/>
+                    <polygon points="146,104 152,106 146,108" fill="#FFAAA5"/>
+                </svg>`,
+            tidur: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#EFEBF7"/>
+                    <path d="M142 42 A18 18 0 1 0 160 62 A14 14 0 1 1 142 42 Z" fill="#FFF3B0" stroke="#3D405B" stroke-width="2.5"/>
+                    <rect x="28" y="128" width="144" height="32" rx="10" fill="#D4C1EC" stroke="#3D405B" stroke-width="3"/>
+                    <rect x="34" y="104" width="44" height="24" rx="10" fill="#FFFFFF" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="62" cy="102" r="20" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M53 102 Q57 106 61 102" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M66 102 Q70 106 74 102" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M78 106 L162 106 C168 106, 172 112, 172 120 L172 135 L78 135 Z" fill="#B8E0D2" stroke="#3D405B" stroke-width="3"/>
+                    <text x="88" y="76" font-family="Fredoka" font-weight="bold" font-size="16" fill="#6D597A">z</text>
+                    <text x="102" y="64" font-family="Fredoka" font-weight="bold" font-size="20" fill="#6D597A">Z</text>
+                </svg>`,
+            sapu: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FFF8EB"/>
+                    <circle cx="82" cy="68" r="24" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M58 64 C58 42, 106 42, 106 64 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="75" cy="68" r="2.5" fill="#3D405B"/>
+                    <circle cx="89" cy="68" r="2.5" fill="#3D405B"/>
+                    <path d="M77 76 Q82 81 87 76" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M60 128 L66 92 L98 92 L104 128 Z" fill="#FFAAA5" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                    <rect x="68" y="128" width="11" height="32" rx="5" fill="#A8D8EA" stroke="#3D405B" stroke-width="2.5"/>
+                    <rect x="85" y="128" width="11" height="32" rx="5" fill="#A8D8EA" stroke="#3D405B" stroke-width="2.5"/>
+                    <line x1="126" y1="54" x2="112" y2="140" stroke="#D4A373" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="126" y1="54" x2="112" y2="140" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <polygon points="100,138 124,138 132,164 92,164" fill="#FFF3B0" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                    <circle cx="118" cy="102" r="7" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                </svg>`,
+            baca: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#F2F9F5"/>
+                    <circle cx="100" cy="72" r="26" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M74 68 C74 44, 126 44, 126 68 C118 56, 82 56, 74 68 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="91" cy="74" r="3" fill="#3D405B"/>
+                    <circle cx="109" cy="74" r="3" fill="#3D405B"/>
+                    <path d="M95 83 Q100 88 105 83" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M62 154 C62 112, 138 112, 138 154 Z" fill="#B8E0D2" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M52 114 L100 124 L100 160 L52 150 Z" fill="#FFFFFF" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M148 114 L100 124 L100 160 L148 150 Z" fill="#FFFFFF" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                    <line x1="62" y1="128" x2="90" y2="133" stroke="#A8D8EA" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="62" y1="138" x2="90" y2="143" stroke="#FFAAA5" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="110" y1="133" x2="138" y2="128" stroke="#A8D8EA" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="110" y1="143" x2="138" y2="138" stroke="#FFAAA5" stroke-width="3" stroke-linecap="round"/>
+                </svg>`,
+            masak: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FFF0F0"/>
+                    <path d="M78 52 C70 52, 68 38, 80 36 C85 26, 115 26, 120 36 C132 38, 130 52, 122 52 Z" fill="#FFFFFF" stroke="#3D405B" stroke-width="2.5"/>
+                    <rect x="80" y="50" width="40" height="10" rx="3" fill="#FFFFFF" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="100" cy="78" r="23" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="92" cy="78" r="2.5" fill="#3D405B"/>
+                    <circle cx="108" cy="78" r="2.5" fill="#3D405B"/>
+                    <path d="M94 86 Q100 92 106 86" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M64 140 C64 108, 136 108, 136 140 Z" fill="#FFD3B6" stroke="#3D405B" stroke-width="3"/>
+                    <rect x="65" y="132" width="70" height="32" rx="8" fill="#A8D8EA" stroke="#3D405B" stroke-width="3"/>
+                    <line x1="54" y1="140" x2="65" y2="140" stroke="#3D405B" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="135" y1="140" x2="146" y2="140" stroke="#3D405B" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M85 122 Q80 112 86 104" fill="none" stroke="#FFAAA5" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M115 122 Q120 112 114 104" fill="none" stroke="#FFAAA5" stroke-width="3" stroke-linecap="round"/>
+                </svg>`,
+            bangun: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FFFBEB"/>
+                    <circle cx="148" cy="54" r="16" fill="#FFF3B0" stroke="#3D405B" stroke-width="2.5"/>
+                    <line x1="148" y1="28" x2="148" y2="33" stroke="#F4A261" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="124" y1="54" x2="129" y2="54" stroke="#F4A261" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="131" y1="37" x2="135" y2="41" stroke="#F4A261" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="32" y="136" width="136" height="28" rx="10" fill="#A8D8EA" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="100" cy="84" r="24" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M76 80 C76 56, 124 56, 124 80 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="92" cy="84" r="2.5" fill="#3D405B"/>
+                    <circle cx="108" cy="84" r="2.5" fill="#3D405B"/>
+                    <circle cx="100" cy="93" r="4" fill="#FF8B94"/>
+                    <path d="M72 112 L54 84" stroke="#FFE0C8" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M72 112 L54 84" stroke="#3D405B" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M128 112 L146 84" stroke="#FFE0C8" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M128 112 L146 84" stroke="#3D405B" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="74" y="108" width="52" height="30" rx="10" fill="#FFAAA5" stroke="#3D405B" stroke-width="3"/>
+                </svg>`,
+            doa: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#F4F1FA"/>
+                    <circle cx="52" cy="60" r="4" fill="#FFF3B0"/>
+                    <circle cx="150" cy="68" r="5" fill="#FFF3B0"/>
+                    <circle cx="100" cy="76" r="27" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M73 72 C73 46, 127 46, 127 72 C118 60, 82 60, 73 72 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M86 78 Q91 82 96 78" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M104 78 Q109 82 114 78" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M95 88 Q100 92 105 88" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M62 158 C62 114, 138 114, 138 158 Z" fill="#D4C1EC" stroke="#3D405B" stroke-width="3"/>
+                    <ellipse cx="89" cy="126" rx="11" ry="7" transform="rotate(-15 89 126)" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                    <ellipse cx="111" cy="126" rx="11" ry="7" transform="rotate(15 111 126)" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                </svg>`,
+            cuci: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#EAF7FC"/>
+                    <path d="M135 55 L105 55 C98 55, 95 60, 95 68 L95 75" fill="none" stroke="#A8D8EA" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M135 55 L105 55 C98 55, 95 60, 95 68 L95 75" fill="none" stroke="#3D405B" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M95 82 Q88 94 95 100 Q102 94 95 82 Z" fill="#72C3E2" stroke="#3D405B" stroke-width="2"/>
+                    <ellipse cx="86" cy="118" rx="18" ry="11" transform="rotate(-20 86 118)" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <ellipse cx="114" cy="118" rx="18" ry="11" transform="rotate(20 114 118)" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="96" cy="110" r="8" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="106" cy="113" r="7" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="100" cy="122" r="6" fill="#FFFFFF" stroke="#3D405B" stroke-width="2"/>
+                    <path d="M48 136 L152 136 L142 162 L58 162 Z" fill="#FFFFFF" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                </svg>`,
+            belajar: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#EEF7FB"/>
+                    <rect x="42" y="36" width="116" height="58" rx="8" fill="#B8E0D2" stroke="#3D405B" stroke-width="3"/>
+                    <text x="64" y="72" font-family="Fredoka" font-weight="bold" font-size="22" fill="#3D405B">A B C</text>
+                    <circle cx="100" cy="104" r="24" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M76 100 C76 78, 124 78, 124 100 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="92" cy="104" r="2.5" fill="#3D405B"/>
+                    <circle cx="108" cy="104" r="2.5" fill="#3D405B"/>
+                    <path d="M95 112 Q100 117 105 112" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="45" y="132" width="110" height="32" rx="8" fill="#FFD3B6" stroke="#3D405B" stroke-width="3"/>
+                    <rect x="75" y="124" width="50" height="10" rx="3" fill="#FFFFFF" stroke="#3D405B" stroke-width="2.5"/>
+                </svg>`,
+            tulis: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FFF9EC"/>
+                    <rect x="48" y="54" width="94" height="108" rx="10" fill="#FFFFFF" stroke="#3D405B" stroke-width="3"/>
+                    <line x1="64" y1="80" x2="124" y2="80" stroke="#A8D8EA" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="64" y1="100" x2="124" y2="100" stroke="#A8D8EA" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="64" y1="120" x2="102" y2="120" stroke="#A8D8EA" stroke-width="3" stroke-linecap="round"/>
+                    <g transform="rotate(-35 128 112)">
+                        <rect x="118" y="65" width="18" height="72" rx="3" fill="#FFF3B0" stroke="#3D405B" stroke-width="3"/>
+                        <rect x="118" y="65" width="18" height="14" rx="2" fill="#FFAAA5" stroke="#3D405B" stroke-width="3"/>
+                        <polygon points="118,137 136,137 127,156" fill="#FFE0C8" stroke="#3D405B" stroke-width="3" stroke-linejoin="round"/>
+                        <polygon points="124,150 130,150 127,156" fill="#3D405B"/>
+                    </g>
+                </svg>`,
+            gambar: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FDF2F4"/>
+                    <rect x="46" y="46" width="108" height="84" rx="10" fill="#FFFFFF" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="72" cy="70" r="10" fill="#FFF3B0"/>
+                    <polygon points="64,120 96,78 128,120" fill="#B8E0D2" stroke="#3D405B" stroke-width="2"/>
+                    <polygon points="94,120 120,88 144,120" fill="#A8D8EA" stroke="#3D405B" stroke-width="2"/>
+                    <ellipse cx="100" cy="148" rx="44" ry="18" fill="#FFD3B6" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="76" cy="146" r="6" fill="#FFAAA5"/>
+                    <circle cx="94" cy="142" r="6" fill="#FFF3B0"/>
+                    <circle cx="114" cy="144" r="6" fill="#A8D8EA"/>
+                    <circle cx="128" cy="150" r="5" fill="#B8E0D2"/>
+                </svg>`,
+            baris: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#EEF8F4"/>
+                    <circle cx="56" cy="84" r="18" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                    <path d="M38 80 C38 64, 74 64, 74 80 Z" fill="#5C4D42"/>
+                    <rect x="42" y="104" width="28" height="42" rx="8" fill="#FFAAA5" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="100" cy="84" r="18" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                    <path d="M82 80 C82 64, 118 64, 118 80 Z" fill="#6D597A"/>
+                    <rect x="86" y="104" width="28" height="42" rx="8" fill="#A8D8EA" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="144" cy="84" r="18" fill="#FFE0C8" stroke="#3D405B" stroke-width="2.5"/>
+                    <path d="M126 80 C126 64, 162 64, 162 80 Z" fill="#5C4D42"/>
+                    <rect x="130" y="104" width="28" height="42" rx="8" fill="#FFF3B0" stroke="#3D405B" stroke-width="2.5"/>
+                    <line x1="32" y1="154" x2="168" y2="154" stroke="#B8E0D2" stroke-width="5" stroke-linecap="round"/>
+                </svg>`,
+            nyanyi: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#F5F0FA"/>
+                    <circle cx="96" cy="88" r="28" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M68 84 C68 56, 124 56, 124 84 C116 70, 76 70, 68 84 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="87" cy="86" r="3" fill="#3D405B"/>
+                    <circle cx="105" cy="86" r="3" fill="#3D405B"/>
+                    <ellipse cx="96" cy="99" rx="6" ry="8" fill="#FF8B94" stroke="#3D405B" stroke-width="2.5"/>
+                    <path d="M58 162 C58 122, 134 122, 134 162 Z" fill="#D4C1EC" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="142" cy="68" r="7" fill="#FFAAA5" stroke="#3D405B" stroke-width="2.5"/>
+                    <path d="M148 68 L148 44 L162 40 L162 62" fill="none" stroke="#3D405B" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="156" cy="62" r="7" fill="#FFAAA5" stroke="#3D405B" stroke-width="2.5"/>
+                </svg>`,
+            hitung: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#EDF7FC"/>
+                    <rect x="42" y="54" width="116" height="94" rx="12" fill="none" stroke="#D4A373" stroke-width="6"/>
+                    <rect x="42" y="54" width="116" height="94" rx="12" fill="none" stroke="#3D405B" stroke-width="2.5"/>
+                    <line x1="45" y1="80" x2="155" y2="80" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="68" cy="80" r="9" fill="#FFAAA5" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="88" cy="80" r="9" fill="#FFAAA5" stroke="#3D405B" stroke-width="2"/>
+                    <line x1="45" y1="102" x2="155" y2="102" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="68" cy="102" r="9" fill="#FFF3B0" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="88" cy="102" r="9" fill="#FFF3B0" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="108" cy="102" r="9" fill="#FFF3B0" stroke="#3D405B" stroke-width="2"/>
+                    <line x1="45" y1="124" x2="155" y2="124" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="68" cy="124" r="9" fill="#A8D8EA" stroke="#3D405B" stroke-width="2"/>
+                    <circle cx="132" cy="124" r="9" fill="#B8E0D2" stroke="#3D405B" stroke-width="2"/>
+                </svg>`,
+            duduk: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FFF7ED"/>
+                    <rect x="64" y="64" width="14" height="96" rx="6" fill="#FFD3B6" stroke="#3D405B" stroke-width="3"/>
+                    <rect x="64" y="116" width="66" height="14" rx="6" fill="#FFD3B6" stroke="#3D405B" stroke-width="3"/>
+                    <rect x="114" y="116" width="14" height="44" rx="6" fill="#FFD3B6" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="96" cy="64" r="20" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M76 60 C76 42, 116 42, 116 60 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="102" cy="64" r="2.5" fill="#3D405B"/>
+                    <path d="M98 72 Q104 75 108 71" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="82" y="84" width="26" height="32" rx="8" fill="#A8D8EA" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M98 112 L136 112 L136 154" fill="none" stroke="#3D405B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M98 112 L136 112 L136 154" fill="none" stroke="#6B708E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+            tanya: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#F0F8F5"/>
+                    <text x="134" y="68" font-family="Fredoka" font-weight="bold" font-size="36" fill="#FFAAA5" stroke="#3D405B" stroke-width="1.5">?</text>
+                    <circle cx="92" cy="84" r="26" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M66 80 C66 54, 118 54, 118 80 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="84" cy="84" r="3" fill="#3D405B"/>
+                    <circle cx="100" cy="84" r="3" fill="#3D405B"/>
+                    <path d="M87 94 Q92 99 97 94" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M58 160 C58 118, 126 118, 126 160 Z" fill="#B8E0D2" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M122 126 L132 76" stroke="#FFE0C8" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M122 126 L132 76" stroke="#3D405B" stroke-width="3" stroke-linecap="round"/>
+                </svg>`,
+            main: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FFFDF0"/>
+                    <circle cx="100" cy="104" r="46" fill="#A8D8EA" stroke="#3D405B" stroke-width="3.5"/>
+                    <path d="M62 78 Q100 104 138 78" fill="none" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M62 130 Q100 104 138 130" fill="none" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M100 58 L100 150" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="100" cy="104" r="14" fill="#FFF3B0" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="48" cy="64" r="5" fill="#FFAAA5"/>
+                    <circle cx="154" cy="66" r="6" fill="#B8E0D2"/>
+                    <circle cx="148" cy="144" r="5" fill="#FFD3B6"/>
+                </svg>`,
+            salam: `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="85" fill="#FDF3F2"/>
+                    <circle cx="100" cy="76" r="27" fill="#FFE0C8" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M73 72 C73 46, 127 46, 127 72 C118 60, 82 60, 73 72 Z" fill="#5C4D42" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="91" cy="76" r="3" fill="#3D405B"/>
+                    <circle cx="109" cy="76" r="3" fill="#3D405B"/>
+                    <path d="M93 86 Q100 94 107 86" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M62 158 C62 114, 138 114, 138 158 Z" fill="#FFAAA5" stroke="#3D405B" stroke-width="3"/>
+                    <path d="M130 124 L152 94" stroke="#FFE0C8" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M130 124 L152 94" stroke="#3D405B" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M158 82 Q166 88 162 96" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M138 78 Q134 86 138 92" fill="none" stroke="#3D405B" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`
+        };
+
+        // Komposer SVG Tematik Pastel untuk menciptakan ilustrasi unik bagi setiap dari 100 kata & cerita
+        const SCENE_THEMES = {
+            rumah: { bg: '#FFF4E8', hill: '#FFD3B6', accent: '#FFAAA5', badgeBg: '#FFFFFF' },
+            sekolah: { bg: '#EEF7FC', hill: '#A8D8EA', accent: '#FFF3B0', badgeBg: '#FFFFFF' },
+            kesehatan: { bg: '#EAF8F3', hill: '#B8E0D2', accent: '#A8D8EA', badgeBg: '#FFFFFF' },
+            bermain: { bg: '#FDF0F2', hill: '#FFAAA5', accent: '#FFF3B0', badgeBg: '#FFFFFF' },
+            alam: { bg: '#F1F8EC', hill: '#CDEAC0', accent: '#FFF3B0', badgeBg: '#FFFFFF' }
+        };
+
+        function createPastelSceneSVG(category, emoji, wordLabel, variantSeed = 0) {
+            const theme = SCENE_THEMES[category] || SCENE_THEMES.rumah;
+            const decorType = variantSeed % 4;
+            let decorSVG = '';
+
+            if (decorType === 0) {
+                // Awan lembut & bintang pastel
+                decorSVG = `
+                    <path d="M38 64 Q44 54 55 56 Q63 48 73 56 Q81 56 81 64 Z" fill="#FFFFFF" opacity="0.9"/>
+                    <circle cx="152" cy="54" r="7" fill="${theme.accent}"/>
+                    <circle cx="164" cy="68" r="4" fill="${theme.hill}"/>
+                `;
+            } else if (decorType === 1) {
+                // Matahari kecil & awan kanan
+                decorSVG = `
+                    <circle cx="52" cy="54" r="12" fill="#FFF3B0" stroke="#3D405B" stroke-width="2"/>
+                    <path d="M126 62 Q132 52 143 54 Q151 46 161 54 Q169 54 169 62 Z" fill="#FFFFFF" opacity="0.9"/>
+                `;
+            } else if (decorType === 2) {
+                // Gelembung / kilau warna pastel
+                decorSVG = `
+                    <circle cx="48" cy="62" r="8" fill="${theme.accent}" opacity="0.75"/>
+                    <circle cx="64" cy="48" r="5" fill="#FFFFFF"/>
+                    <circle cx="154" cy="58" r="9" fill="${theme.hill}" opacity="0.75"/>
+                `;
+            } else {
+                // Pelangi mini pastel di sudut atas
+                decorSVG = `
+                    <path d="M38 72 A22 22 0 0 1 82 72" fill="none" stroke="#FFAAA5" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M44 72 A16 16 0 0 1 76 72" fill="none" stroke="#FFF3B0" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M50 72 A10 10 0 0 1 70 72" fill="none" stroke="#A8D8EA" stroke-width="5" stroke-linecap="round"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <circle cx="100" cy="100" r="86" fill="${theme.bg}"/>
+                    ${decorSVG}
+                    <!-- Bukit Lantai Pastel -->
+                    <path d="M24 134 Q100 112 176 134 A86 86 0 0 1 24 134 Z" fill="${theme.hill}" opacity="0.75"/>
+                    <!-- Kartu Lencana Utama di Tengah -->
+                    <rect x="52" y="54" width="96" height="92" rx="26" fill="${theme.badgeBg}" stroke="#3D405B" stroke-width="3"/>
+                    <circle cx="100" cy="100" r="34" fill="${theme.bg}"/>
+                    <text x="100" y="116" text-anchor="middle" font-size="54">${emoji}</text>
+                    <!-- Pita label bawah -->
+                    <rect x="64" y="138" width="72" height="22" rx="11" fill="${theme.accent}" stroke="#3D405B" stroke-width="2.5"/>
+                    <circle cx="76" cy="149" r="3" fill="#3D405B"/>
+                    <circle cx="124" cy="149" r="3" fill="#3D405B"/>
+                    <path d="M94 148 Q100 154 106 148" fill="none" stroke="#3D405B" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            `;
+        }
+
+        // ==========================================
+        // 2. DATA 100 KOSAKATA AKTIVITAS SEHARI-HARI (5 KATEGORI x 20 KATA)
+        // ==========================================
+        const RAW_VOCABULARY = [
+            // --- KATEGORI 1: DI RUMAH (20 Kata) ---
+            { id: 'makan', category: 'rumah', word: 'makan', syllables: ['ma', 'kan'], sentence: 'Adik makan nasi dengan lahap.', emoji: '🍚' },
+            { id: 'minum', category: 'rumah', word: 'minum', syllables: ['mi', 'num'], sentence: 'Saya minum air putih setiap hari.', emoji: '🥤' },
+            { id: 'mandi', category: 'rumah', word: 'mandi', syllables: ['man', 'di'], sentence: 'Pagi dan sore aku mandi agar bersih.', emoji: '🛁' },
+            { id: 'tidur', category: 'rumah', word: 'tidur', syllables: ['ti', 'dur'], sentence: 'Malam hari waktunya tidur nyenyak.', emoji: '🛌' },
+            { id: 'sapu', category: 'rumah', word: 'sapu', syllables: ['sa', 'pu'], sentence: 'Kakak membantu ibu sapu lantai.', emoji: '🧹' },
+            { id: 'baca', category: 'rumah', word: 'baca', syllables: ['ba', 'ca'], sentence: 'Aku suka baca buku cerita bergambar.', emoji: '📖' },
+            { id: 'masak', category: 'rumah', word: 'masak', syllables: ['ma', 'sak'], sentence: 'Ibu sedang masak sayur di dapur.', emoji: '🍲' },
+            { id: 'bangun', category: 'rumah', word: 'bangun', syllables: ['ba', 'ngun'], sentence: 'Matahari terbit, aku bangun pagi.', emoji: '⏰' },
+            { id: 'doa', category: 'rumah', word: 'doa', syllables: ['do', 'a'], sentence: 'Sebelum makan kita baca doa dulu.', emoji: '🤲' },
+            { id: 'cuci', category: 'rumah', word: 'cuci', syllables: ['cu', 'ci'], sentence: 'Ayo cuci piring setelah selesai makan.', emoji: '🍽️' },
+            { id: 'pel', category: 'rumah', word: 'pel', syllables: ['pel'], sentence: 'Ayah membantu mengepel lantai rumah.', emoji: '🪣' },
+            { id: 'lipat', category: 'rumah', word: 'lipat', syllables: ['li', 'pat'], sentence: 'Siti belajar lipat baju dengan rapi.', emoji: '👕' },
+            { id: 'siram', category: 'rumah', word: 'siram', syllables: ['si', 'ram'], sentence: 'Sore hari aku siram bunga di halaman.', emoji: '🪴' },
+            { id: 'sikat', category: 'rumah', word: 'sikat', syllables: ['si', 'kat'], sentence: 'Jangan lupa sikat gigi sebelum tidur.', emoji: '🪥' },
+            { id: 'sisir', category: 'rumah', word: 'sisir', syllables: ['si', 'sir'], sentence: 'Rambutku disisir rapi setiap pagi.', emoji: '🪮' },
+            { id: 'jemur', category: 'rumah', word: 'jemur', syllables: ['je', 'mur'], sentence: 'Ibu jemur pakaian di bawah matahari.', emoji: '☀️' },
+            { id: 'kunci', category: 'rumah', word: 'kunci', syllables: ['kun', 'ci'], sentence: 'Ayah mengunci pintu saat malam tiba.', emoji: '🔑' },
+            { id: 'buka', category: 'rumah', word: 'buka', syllables: ['bu', 'ka'], sentence: 'Pagi hari kita buka jendela kamar.', emoji: '🪟' },
+            { id: 'tutup', category: 'rumah', word: 'tutup', syllables: ['tu', 'tup'], sentence: 'Tolong tutup pintu pelan-pelan ya.', emoji: '🚪' },
+            { id: 'simpan', category: 'rumah', word: 'simpan', syllables: ['sim', 'pan'], sentence: 'Ayo simpan mainan kembali ke kotak.', emoji: '🧸' },
+
+            // --- KATEGORI 2: DI SEKOLAH (20 Kata) ---
+            { id: 'belajar', category: 'sekolah', word: 'belajar', syllables: ['be', 'la', 'jar'], sentence: 'Di sekolah kami rajin belajar bersama.', emoji: '🎒' },
+            { id: 'tulis', category: 'sekolah', word: 'tulis', syllables: ['tu', 'lis'], sentence: 'Budi tulis huruf rapi di buku.', emoji: '✏️' },
+            { id: 'gambar', category: 'sekolah', word: 'gambar', syllables: ['gam', 'bar'], sentence: 'Siti suka gambar gunung dan awan.', emoji: '🎨' },
+            { id: 'baris', category: 'sekolah', word: 'baris', syllables: ['ba', 'ris'], sentence: 'Sebelum masuk kelas kami baris rapi.', emoji: '🧍' },
+            { id: 'nyanyi', category: 'sekolah', word: 'nyanyi', syllables: ['nya', 'nyi'], sentence: 'Kami nyanyi lagu gembira di kelas.', emoji: '🎵' },
+            { id: 'hitung', category: 'sekolah', word: 'hitung', syllables: ['hi', 'tung'], sentence: 'Ayo hitung angka satu sampai sepuluh!', emoji: '🧮' },
+            { id: 'duduk', category: 'sekolah', word: 'duduk', syllables: ['du', 'duk'], sentence: 'Murid-murid duduk tertib di kursi.', emoji: '🪑' },
+            { id: 'tanya', category: 'sekolah', word: 'tanya', syllables: ['ta', 'nya'], sentence: 'Angkat tangan jika ingin tanya bu guru.', emoji: '🙋' },
+            { id: 'main', category: 'sekolah', word: 'main', syllables: ['ma', 'in'], sentence: 'Saat istirahat kami main bersama teman.', emoji: '⚽' },
+            { id: 'salam', category: 'sekolah', word: 'salam', syllables: ['sa', 'lam'], sentence: 'Bertemu guru kita ucapkan salam.', emoji: '👋' },
+            { id: 'hapus', category: 'sekolah', word: 'hapus', syllables: ['ha', 'pus'], sentence: 'Gunakan penghapus jika tulisan salah.', emoji: '🧽' },
+            { id: 'gunting', category: 'sekolah', word: 'gunting', syllables: ['gun', 'ting'], sentence: 'Hati-hati saat memakai gunting kertas.', emoji: '✂️' },
+            { id: 'tempel', category: 'sekolah', word: 'tempel', syllables: ['tem', 'pel'], sentence: 'Kami tempel kertas warna di buku.', emoji: '🩹' },
+            { id: 'dengar', category: 'sekolah', word: 'dengar', syllables: ['de', 'ngar'], sentence: 'Dengarkan penjelasan ibu guru dengan baik.', emoji: '👂' },
+            { id: 'jawab', category: 'sekolah', word: 'jawab', syllables: ['ja', 'wab'], sentence: 'Rani berani jawab pertanyaan di depan.', emoji: '🗣️' },
+            { id: 'antre', category: 'sekolah', word: 'antre', syllables: ['an', 'tre'], sentence: 'Murid-murid antre dengan sabar dan tertib.', emoji: '🚶' },
+            { id: 'pinjam', category: 'sekolah', word: 'pinjam', syllables: ['pin', 'jam'], sentence: 'Boleh aku pinjam pensil warnamu?', emoji: '🖍️' },
+            { id: 'kelas', category: 'sekolah', word: 'kelas', syllables: ['ke', 'las'], sentence: 'Ruang kelas kami bersih dan nyaman.', emoji: '🏫' },
+            { id: 'buku', category: 'sekolah', word: 'buku', syllables: ['bu', 'ku'], sentence: 'Aku membawa buku pelajaran di tas.', emoji: '📚' },
+            { id: 'guru', category: 'sekolah', word: 'guru', syllables: ['gu', 'ru'], sentence: 'Ibu guru membimbing kami penuh kasih.', emoji: '👩‍🏫' },
+
+            // --- KATEGORI 3: KEBERSIHAN & KESEHATAN (20 Kata) ---
+            { id: 'sabun', category: 'kesehatan', word: 'sabun', syllables: ['sa', 'bun'], sentence: 'Pakai sabun agar kuman hilang.', emoji: '🧼' },
+            { id: 'handuk', category: 'kesehatan', word: 'handuk', syllables: ['han', 'duk'], sentence: 'Keringkan badan memakai handuk bersih.', emoji: '🧖' },
+            { id: 'sampo', category: 'kesehatan', word: 'sampo', syllables: ['sam', 'po'], sentence: 'Keramas rambut menggunakan sampo wangi.', emoji: '🧴' },
+            { id: 'odol', category: 'kesehatan', word: 'odol', syllables: ['o', 'dol'], sentence: 'Oleskan odol secukupnya di sikat gigi.', emoji: '🪥' },
+            { id: 'sehat', category: 'kesehatan', word: 'sehat', syllables: ['se', 'hat'], sentence: 'Makan sayur dan buah membuat tubuh sehat.', emoji: '🥗' },
+            { id: 'olahraga', category: 'kesehatan', word: 'olahraga', syllables: ['o', 'lah', 'ra', 'ga'], sentence: 'Pagi hari kita olahraga agar bugar.', emoji: '🤸' },
+            { id: 'lari', category: 'kesehatan', word: 'lari', syllables: ['la', 'ri'], sentence: 'Adik lari pagi di taman bersama ayah.', emoji: '🏃' },
+            { id: 'lompat', category: 'kesehatan', word: 'lompat', syllables: ['lom', 'pat'], sentence: 'Ayo lompat tinggi seperti kelinci!', emoji: '🦘' },
+            { id: 'jalan', category: 'kesehatan', word: 'jalan', syllables: ['ja', 'lan'], sentence: 'Jalan kaki pagi menyehatkan jantung.', emoji: '🚶' },
+            { id: 'istirahat', category: 'kesehatan', word: 'istirahat', syllables: ['is', 'ti', 'ra', 'hat'], sentence: 'Setelah bermain kita perlu istirahat.', emoji: '🛋️' },
+            { id: 'potong', category: 'kesehatan', word: 'potong', syllables: ['po', 'tong'], sentence: 'Ayah membantu potong kuku setiap pekan.', emoji: '✂️' },
+            { id: 'kuku', category: 'kesehatan', word: 'kuku', syllables: ['ku', 'ku'], sentence: 'Kuku yang pendek selalu tampak bersih.', emoji: '💅' },
+            { id: 'masker', category: 'kesehatan', word: 'masker', syllables: ['mas', 'ker'], sentence: 'Pakai masker saat sedang batuk atau pilek.', emoji: '😷' },
+            { id: 'bersih', category: 'kesehatan', word: 'bersih', syllables: ['ber', 'sih'], sentence: 'Lingkungan bersih membuat kita nyaman.', emoji: '✨' },
+            { id: 'rapi', category: 'kesehatan', word: 'rapi', syllables: ['ra', 'pi'], sentence: 'Baju seragamku disetrika dengan rapi.', emoji: '👔' },
+            { id: 'keringat', category: 'kesehatan', word: 'keringat', syllables: ['ke', 'ri', 'ngat'], sentence: 'Lap keringat dengan handuk setelah berlari.', emoji: '💦' },
+            { id: 'cucitangan', category: 'kesehatan', word: 'cuci tangan', syllables: ['cu', 'ci', 'ta', 'ngan'], sentence: 'Biasakan cuci tangan sebelum makan.', emoji: '👐' },
+            { id: 'gosok', category: 'kesehatan', word: 'gosok', syllables: ['go', 'sok'], sentence: 'Gosok gigi pelan-pelan ke atas dan bawah.', emoji: '😁' },
+            { id: 'dokter', category: 'kesehatan', word: 'dokter', syllables: ['dok', 'ter'], sentence: 'Dokter memeriksa kesehatan dengan ramah.', emoji: '🩺' },
+            { id: 'vitamin', category: 'kesehatan', word: 'vitamin', syllables: ['vi', 'ta', 'min'], sentence: 'Buah jeruk kaya akan vitamin C.', emoji: '🍊' },
+
+            // --- KATEGORI 4: BERMAIN & HOBI (20 Kata) ---
+            { id: 'bola', category: 'bermain', word: 'bola', syllables: ['bo', 'la'], sentence: 'Budi menendang bola di lapangan.', emoji: '⚽' },
+            { id: 'boneka', category: 'bermain', word: 'boneka', syllables: ['bo', 'ne', 'ka'], sentence: 'Lani memeluk boneka beruang lembut.', emoji: '🧸' },
+            { id: 'sepeda', category: 'bermain', word: 'sepeda', syllables: ['se', 'pe', 'da'], sentence: 'Sore hari kami naik sepeda di taman.', emoji: '🚲' },
+            { id: 'lukis', category: 'bermain', word: 'lukis', syllables: ['lu', 'kis'], sentence: 'Kakak suka lukis pemandangan indah.', emoji: '🖌️' },
+            { id: 'renang', category: 'bermain', word: 'renang', syllables: ['re', 'nang'], sentence: 'Berenang di kolam sangat menyenangkan.', emoji: '🏊' },
+            { id: 'musik', category: 'bermain', word: 'musik', syllables: ['mu', 'sik'], sentence: 'Kami mendengarkan musik yang ceria.', emoji: '🎶' },
+            { id: 'tari', category: 'bermain', word: 'tari', syllables: ['ta', 'ri'], sentence: 'Siti berlatih tari daerah di sanggar.', emoji: '💃' },
+            { id: 'catur', category: 'bermain', word: 'catur', syllables: ['ca', 'tur'], sentence: 'Ayah mengajari kakak bermain catur.', emoji: '♟️' },
+            { id: 'layang', category: 'bermain', word: 'layang', syllables: ['la', 'yang'], sentence: 'Layang-layang terbang tinggi di langit.', emoji: '🪁' },
+            { id: 'kelereng', category: 'bermain', word: 'kelereng', syllables: ['ke', 'le', 'reng'], sentence: 'Anak-anak bermain kelereng di halaman.', emoji: '🔮' },
+            { id: 'ayunan', category: 'bermain', word: 'ayunan', syllables: ['a', 'yu', 'nan'], sentence: 'Adik senang bermain ayunan di taman.', emoji: '🎠' },
+            { id: 'perosotan', category: 'bermain', word: 'perosotan', syllables: ['pe', 'ro', 'so', 'tan'], sentence: 'Meluncur di perosotan sangat seru!', emoji: '🛝' },
+            { id: 'puzzle', category: 'bermain', word: 'puzzle', syllables: ['puz', 'zle'], sentence: 'Kami menyusun kepingan puzzle gambar.', emoji: '🧩' },
+            { id: 'balok', category: 'bermain', word: 'balok', syllables: ['ba', 'lok'], sentence: 'Adik menyusun balok kayu menjadi menara.', emoji: '🧱' },
+            { id: 'sepedaroda', category: 'bermain', word: 'sepeda roda', syllables: ['se', 'pe', 'da', 'ro', 'da'], sentence: 'Adik belajar naik sepeda roda tiga.', emoji: '🚲' },
+            { id: 'bernyanyi', category: 'bermain', word: 'bernyanyi', syllables: ['ber', 'nya', 'nyi'], sentence: 'Bernyanyi bersama membuat hati senang.', emoji: '🎤' },
+            { id: 'tepuk', category: 'bermain', word: 'tepuk', syllables: ['te', 'puk'], sentence: 'Ayo tepuk tangan mengikuti irama lagu!', emoji: '👏' },
+            { id: 'lompattali', category: 'bermain', word: 'lompat tali', syllables: ['lom', 'pat', 'ta', 'li'], sentence: 'Permainan lompat tali melatih kelincahan.', emoji: '🪢' },
+            { id: 'mobil', category: 'bermain', word: 'mobil', syllables: ['mo', 'bil'], sentence: 'Adik mendorong mainan mobil-mobilan.', emoji: '🚗' },
+            { id: 'pesawat', category: 'bermain', word: 'pesawat', syllables: ['pe', 'sa', 'wat'], sentence: 'Kami melipat kertas menjadi pesawat.', emoji: '✈️' },
+
+            // --- KATEGORI 5: ALAM & SEKITAR (20 Kata) ---
+            { id: 'bunga', category: 'alam', word: 'bunga', syllables: ['bu', 'nga'], sentence: 'Bunga mawar mekar harum di taman.', emoji: '🌸' },
+            { id: 'pohon', category: 'alam', word: 'pohon', syllables: ['po', 'hon'], sentence: 'Pohon rindang membuat udara sejuk.', emoji: '🌳' },
+            { id: 'hujan', category: 'alam', word: 'hujan', syllables: ['hu', 'jan'], sentence: 'Sedia payung sebelum turun hujan.', emoji: '🌧️' },
+            { id: 'matahari', category: 'alam', word: 'matahari', syllables: ['ma', 'ta', 'ha', 'ri'], sentence: 'Matahari bersinar hangat di pagi hari.', emoji: '☀️' },
+            { id: 'awan', category: 'alam', word: 'awan', syllables: ['a', 'wan'], sentence: 'Awan putih berarak lembut di langit biru.', emoji: '☁️' },
+            { id: 'burung', category: 'alam', word: 'burung', syllables: ['bu', 'rung'], sentence: 'Burung berkicau merdu di atas dahan.', emoji: '🐦' },
+            { id: 'kucing', category: 'alam', word: 'kucing', syllables: ['ku', 'cing'], sentence: 'Kucing kecil mengeong lucu minta makan.', emoji: '🐱' },
+            { id: 'ikan', category: 'alam', word: 'ikan', syllables: ['i', 'kan'], sentence: 'Ikan hias berenang lincah di kolam.', emoji: '🐠' },
+            { id: 'taman', category: 'alam', word: 'taman', syllables: ['ta', 'man'], sentence: 'Taman kota penuh bunga warna-warni.', emoji: '🏞️' },
+            { id: 'kebun', category: 'alam', word: 'kebun', syllables: ['ke', 'bun'], sentence: 'Kakek memetik sayur segar di kebun.', emoji: '🏡' },
+            { id: 'tanam', category: 'alam', word: 'tanam', syllables: ['ta', 'nam'], sentence: 'Ayo tanam bibit pohon agar bumi hijau.', emoji: '🌱' },
+            { id: 'rumput', category: 'alam', word: 'rumput', syllables: ['rum', 'put'], sentence: 'Rumput hijau tumbuh subur di halaman.', emoji: '🌿' },
+            { id: 'daun', category: 'alam', word: 'daun', syllables: ['da', 'un'], sentence: 'Daun kering berguguran tertiup angin.', emoji: '🍃' },
+            { id: 'buah', category: 'alam', word: 'buah', syllables: ['bu', 'ah'], sentence: 'Buah apel dan pisang rasanya manis.', emoji: '🍎' },
+            { id: 'sayur', category: 'alam', word: 'sayur', syllables: ['sa', 'yur'], sentence: 'Wortel dan bayam adalah sayur bergizi.', emoji: '🥕' },
+            { id: 'angin', category: 'alam', word: 'angin', syllables: ['a', 'ngin'], sentence: 'Angin sepoi-sepoi terasa sangat sejuk.', emoji: '🌬️' },
+            { id: 'bintang', category: 'alam', word: 'bintang', syllables: ['bin', 'tang'], sentence: 'Bintang berkelip indah di langit malam.', emoji: '⭐' },
+            { id: 'bulan', category: 'alam', word: 'bulan', syllables: ['bu', 'lan'], sentence: 'Bulan purnama bersinar terang malam ini.', emoji: '🌙' },
+            { id: 'sungai', category: 'alam', word: 'sungai', syllables: ['su', 'ngai'], sentence: 'Air sungai mengalir jernih ke laut.', emoji: '🏞️' },
+            { id: 'gunung', category: 'alam', word: 'gunung', syllables: ['gu', 'nung'], sentence: 'Puncak gunung tampak tinggi dan indah.', emoji: '⛰️' }
+        ];
+
+        // Gabungkan setiap item dengan SVG kustom atau SVG komposit pastel unik
+        const VOCABULARY = RAW_VOCABULARY.map((item, idx) => ({
+            ...item,
+            svg: CUSTOM_SVGS[item.id] || createPastelSceneSVG(item.category, item.emoji, item.word, idx)
+        }));
+
+        // ==========================================
+        // 3. DATA 10 CERITA PENDEK BERGAMBAR (SUSUN SUKU KATA)
+        // ==========================================
+        const STORIES = [
+            {
+                id: 'story-1',
+                title: 'Pagi Ceria di Rumah',
+                badgeColor: 'bg-softPeach',
+                icon: '🌅',
+                scenes: [
+                    {
+                        prefix: 'Matahari terbit, Rani segera',
+                        targetWord: 'bangun',
+                        syllables: ['ba', 'ngun'],
+                        suffix: 'dari tidur.',
+                        svg: CUSTOM_SVGS.bangun
+                    },
+                    {
+                        prefix: 'Ia pergi ke kamar',
+                        targetWord: 'mandi',
+                        syllables: ['man', 'di'],
+                        suffix: 'agar badan segar.',
+                        svg: CUSTOM_SVGS.mandi
+                    },
+                    {
+                        prefix: 'Sebelum sarapan, Rani membaca',
+                        targetWord: 'doa',
+                        syllables: ['do', 'a'],
+                        suffix: 'terlebih dahulu.',
+                        svg: CUSTOM_SVGS.doa
+                    },
+                    {
+                        prefix: 'Rani lalu',
+                        targetWord: 'makan',
+                        syllables: ['ma', 'kan'],
+                        suffix: 'nasi dan telur buatan ibu.',
+                        svg: CUSTOM_SVGS.makan
+                    }
+                ]
+            },
+            {
+                id: 'story-2',
+                title: 'Semangat Pergi Sekolah',
+                badgeColor: 'bg-softBlue',
+                icon: '🏫',
+                scenes: [
+                    {
+                        prefix: 'Tiba di gerbang, Budi mengucap',
+                        targetWord: 'salam',
+                        syllables: ['sa', 'lam'],
+                        suffix: 'kepada ibu guru.',
+                        svg: CUSTOM_SVGS.salam
+                    },
+                    {
+                        prefix: 'Bel berbunyi, murid-murid',
+                        targetWord: 'baris',
+                        syllables: ['ba', 'ris'],
+                        suffix: 'rapi di depan kelas.',
+                        svg: CUSTOM_SVGS.baris
+                    },
+                    {
+                        prefix: 'Di dalam kelas mereka',
+                        targetWord: 'duduk',
+                        syllables: ['du', 'duk'],
+                        suffix: 'tertib di kursi masing-masing.',
+                        svg: CUSTOM_SVGS.duduk
+                    },
+                    {
+                        prefix: 'Semua anak rajin',
+                        targetWord: 'belajar',
+                        syllables: ['be', 'la', 'jar'],
+                        suffix: 'dengan gembira.',
+                        svg: CUSTOM_SVGS.belajar
+                    }
+                ]
+            },
+            {
+                id: 'story-3',
+                title: 'Menjaga Kebersihan Diri',
+                badgeColor: 'bg-softMint',
+                icon: '🧼',
+                scenes: [
+                    {
+                        prefix: 'Setelah bermain, tangan dicuci pakai',
+                        targetWord: 'sabun',
+                        syllables: ['sa', 'bun'],
+                        suffix: 'hingga berbusa.',
+                        svg: CUSTOM_SVGS.cuci
+                    },
+                    {
+                        prefix: 'Badan dikeringkan memakai',
+                        targetWord: 'handuk',
+                        syllables: ['han', 'duk'],
+                        suffix: 'yang bersih dan lembut.',
+                        svg: createPastelSceneSVG('kesehatan', '🧖', 'handuk', 1)
+                    },
+                    {
+                        prefix: 'Malam hari jangan lupa',
+                        targetWord: 'gosok',
+                        syllables: ['go', 'sok'],
+                        suffix: 'gigi sebelum tidur.',
+                        svg: createPastelSceneSVG('kesehatan', '😁', 'gosok', 2)
+                    },
+                    {
+                        prefix: 'Tubuh pun menjadi kuat dan',
+                        targetWord: 'sehat',
+                        syllables: ['se', 'hat'],
+                        suffix: 'setiap hari.',
+                        svg: createPastelSceneSVG('kesehatan', '🥗', 'sehat', 3)
+                    }
+                ]
+            },
+            {
+                id: 'story-4',
+                title: 'Bermain di Taman Sore',
+                badgeColor: 'bg-softPink',
+                icon: '⚽',
+                scenes: [
+                    {
+                        prefix: 'Sore hari Andi mengayuh',
+                        targetWord: 'sepeda',
+                        syllables: ['se', 'pe', 'da'],
+                        suffix: 'menuju taman.',
+                        svg: createPastelSceneSVG('bermain', '🚲', 'sepeda', 0)
+                    },
+                    {
+                        prefix: 'Di lapangan teman-teman bermain',
+                        targetWord: 'bola',
+                        syllables: ['bo', 'la'],
+                        suffix: 'dengan ceria.',
+                        svg: CUSTOM_SVGS.main
+                    },
+                    {
+                        prefix: 'Adik kecil senang bermain',
+                        targetWord: 'ayunan',
+                        syllables: ['a', 'yu', 'nan'],
+                        suffix: 'di bawah pohon.',
+                        svg: createPastelSceneSVG('bermain', '🎠', 'ayunan', 2)
+                    }
+                ]
+            },
+            {
+                id: 'story-5',
+                title: 'Membantu Ibu di Rumah',
+                badgeColor: 'bg-softPeach',
+                icon: '🧹',
+                scenes: [
+                    {
+                        prefix: 'Pagi hari Sinta membuka',
+                        targetWord: 'buka',
+                        syllables: ['bu', 'ka'],
+                        suffix: 'jendela agar udara masuk.',
+                        svg: createPastelSceneSVG('rumah', '🪟', 'buka', 1)
+                    },
+                    {
+                        prefix: 'Sinta mengambil alat',
+                        targetWord: 'sapu',
+                        syllables: ['sa', 'pu'],
+                        suffix: 'untuk membersihkan lantai.',
+                        svg: CUSTOM_SVGS.sapu
+                    },
+                    {
+                        prefix: 'Di dapur ibu sedang',
+                        targetWord: 'masak',
+                        syllables: ['ma', 'sak'],
+                        suffix: 'sup sayur yang lezat.',
+                        svg: CUSTOM_SVGS.masak
+                    },
+                    {
+                        prefix: 'Sore hari Sinta membantu',
+                        targetWord: 'siram',
+                        syllables: ['si', 'ram'],
+                        suffix: 'tanaman di halaman.',
+                        svg: createPastelSceneSVG('rumah', '🪴', 'siram', 3)
+                    }
+                ]
+            },
+            {
+                id: 'story-6',
+                title: 'Karya Seni di Kelas',
+                badgeColor: 'bg-softBlue',
+                icon: '🎨',
+                scenes: [
+                    {
+                        prefix: 'Hari ini murid-murid belajar',
+                        targetWord: 'gambar',
+                        syllables: ['gam', 'bar'],
+                        suffix: 'pemandangan alam.',
+                        svg: CUSTOM_SVGS.gambar
+                    },
+                    {
+                        prefix: 'Mereka memotong kertas memakai',
+                        targetWord: 'gunting',
+                        syllables: ['gun', 'ting'],
+                        suffix: 'dengan hati-hati.',
+                        svg: createPastelSceneSVG('sekolah', '✂️', 'gunting', 1)
+                    },
+                    {
+                        prefix: 'Potongan kertas lalu di-',
+                        targetWord: 'tempel',
+                        syllables: ['tem', 'pel'],
+                        suffix: 'pada buku gambar.',
+                        svg: createPastelSceneSVG('sekolah', '🩹', 'tempel', 2)
+                    },
+                    {
+                        prefix: 'Selesai berkarya semua ikut',
+                        targetWord: 'nyanyi',
+                        syllables: ['nya', 'nyi'],
+                        suffix: 'bersama bu guru.',
+                        svg: CUSTOM_SVGS.nyanyi
+                    }
+                ]
+            },
+            {
+                id: 'story-7',
+                title: 'Indahnya Alam Sekitar',
+                badgeColor: 'bg-softSage',
+                icon: '🌻',
+                scenes: [
+                    {
+                        prefix: 'Di kebun kakek tumbuh banyak',
+                        targetWord: 'pohon',
+                        syllables: ['po', 'hon'],
+                        suffix: 'yang tinggi dan rindang.',
+                        svg: createPastelSceneSVG('alam', '🌳', 'pohon', 0)
+                    },
+                    {
+                        prefix: 'Di ranting ada seekor',
+                        targetWord: 'burung',
+                        syllables: ['bu', 'rung'],
+                        suffix: 'berkicau merdu.',
+                        svg: createPastelSceneSVG('alam', '🐦', 'burung', 1)
+                    },
+                    {
+                        prefix: 'Kakek mengajak kami',
+                        targetWord: 'tanam',
+                        syllables: ['ta', 'nam'],
+                        suffix: 'bibit sayur di kebun.',
+                        svg: createPastelSceneSVG('alam', '🌱', 'tanam', 2)
+                    },
+                    {
+                        prefix: 'Malam tiba, tampak',
+                        targetWord: 'bintang',
+                        syllables: ['bin', 'tang'],
+                        suffix: 'berkelip di langit.',
+                        svg: createPastelSceneSVG('alam', '⭐', 'bintang', 3)
+                    }
+                ]
+            },
+            {
+                id: 'story-8',
+                title: 'Berolahraga Pagi',
+                badgeColor: 'bg-softMint',
+                icon: '🏃',
+                scenes: [
+                    {
+                        prefix: 'Hari Minggu keluarga kami',
+                        targetWord: 'lari',
+                        syllables: ['la', 'ri'],
+                        suffix: 'pagi mengelilingi taman.',
+                        svg: createPastelSceneSVG('kesehatan', '🏃', 'lari', 0)
+                    },
+                    {
+                        prefix: 'Setelah berkeringat kita',
+                        targetWord: 'minum',
+                        syllables: ['mi', 'num'],
+                        suffix: 'air putih yang segar.',
+                        svg: CUSTOM_SVGS.minum
+                    },
+                    {
+                        prefix: 'Kami duduk sebentar untuk',
+                        targetWord: 'istirahat',
+                        syllables: ['is', 'ti', 'ra', 'hat'],
+                        suffix: 'di bangku taman.',
+                        svg: createPastelSceneSVG('kesehatan', '🛋️', 'istirahat', 2)
+                    }
+                ]
+            },
+            {
+                id: 'story-9',
+                title: 'Membaca Sebelum Tidur',
+                badgeColor: 'bg-softLavender',
+                icon: '📖',
+                scenes: [
+                    {
+                        prefix: 'Malam sudah larut, Lani',
+                        targetWord: 'simpan',
+                        syllables: ['sim', 'pan'],
+                        suffix: 'mainan ke dalam kotak.',
+                        svg: createPastelSceneSVG('rumah', '🧸', 'simpan', 1)
+                    },
+                    {
+                        prefix: 'Lani duduk di kasur untuk',
+                        targetWord: 'baca',
+                        syllables: ['ba', 'ca'],
+                        suffix: 'buku dongeng kelinci.',
+                        svg: CUSTOM_SVGS.baca
+                    },
+                    {
+                        prefix: 'Lampu dimatikan, Lani pun',
+                        targetWord: 'tidur',
+                        syllables: ['ti', 'dur'],
+                        suffix: 'nyenyak sampai pagi.',
+                        svg: CUSTOM_SVGS.tidur
+                    }
+                ]
+            },
+            {
+                id: 'story-10',
+                title: 'Belajar Berhitung Seru',
+                badgeColor: 'bg-softYellow',
+                icon: '🧮',
+                scenes: [
+                    {
+                        prefix: 'Pak guru membawa',
+                        targetWord: 'buku',
+                        syllables: ['bu', 'ku'],
+                        suffix: 'berisi gambar buah-buahan.',
+                        svg: createPastelSceneSVG('sekolah', '📚', 'buku', 0)
+                    },
+                    {
+                        prefix: 'Murid-murid belajar',
+                        targetWord: 'hitung',
+                        syllables: ['hi', 'tung'],
+                        suffix: 'jumlah apel di papan tulis.',
+                        svg: CUSTOM_SVGS.hitung
+                    },
+                    {
+                        prefix: 'Rani mengangkat tangan untuk',
+                        targetWord: 'jawab',
+                        syllables: ['ja', 'wab'],
+                        suffix: 'dengan suara lantang.',
+                        svg: CUSTOM_SVGS.tanya
+                    },
+                    {
+                        prefix: 'Hasil hitungan di-',
+                        targetWord: 'tulis',
+                        syllables: ['tu', 'lis'],
+                        suffix: 'rapi di buku masing-masing.',
+                        svg: CUSTOM_SVGS.tulis
+                    }
+                ]
+            }
+        ];
+
+        // Palet Warna Pastel untuk Kotak Suku Kata
+        const SYLLABLE_COLORS = [
+            { bg: 'bg-softBlue', border: 'border-sky-300', text: 'text-ink' },
+            { bg: 'bg-softPink', border: 'border-rose-300', text: 'text-ink' },
+            { bg: 'bg-softMint', border: 'border-emerald-300', text: 'text-ink' },
+            { bg: 'bg-softPeach', border: 'border-orange-300', text: 'text-ink' },
+            { bg: 'bg-softLavender', border: 'border-purple-300', text: 'text-ink' }
+        ];
+
+        // ==========================================
+        // 4. STATE PERMAINAN TERPADU
+        // ==========================================
+        let gameState = {
+            mode: 'read',               // 'read' (Belajar Baca), 'quiz' (Susun Kata), 'story' (Cerita Pendek)
+            category: 'rumah',          // 'rumah', 'sekolah', 'kesehatan', 'bermain', 'alam', 'semua'
+            deck: [],                   // Daftar kata aktif
+            currentIndex: 0,            // Indeks kartu kata saat ini
+            stars: 0,                   // Total bintang
+            solvedCards: new Set(),     // ID kata yang telah diselesaikan
+            completedStories: new Set(),// ID cerita yang telah diselesaikan
+            quizSlots: [],              // Slot jawaban kuis kata
+            quizChoices: [],            // Pilihan suku kata kuis kata
+            isQuizLocked: false,
+
+            // State khusus mode Cerita Pendek
+            currentStory: null,
+            storySceneIndex: 0,
+            storySlots: [],
+            storyChoices: [],
+            isStoryLocked: false
+        };
+
+        // ==========================================
+        // 5. SISTEM AUDIO & PELAFALAN BAHASA INDONESIA (id-ID)
+        // ==========================================
+        let audioCtx = null;
+        let indonesianVoice = null;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Efek Suara Lembut menggunakan Web Audio API
+        function playTone(type) {
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'tap') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'success') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        g.gain.setValueAtTime(0.16, now + idx * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.09);
+                        o.stop(now + idx * 0.09 + 0.36);
+                    });
+                } else if (type === 'wrong') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.linearRampToValueAtTime(240, now + 0.22);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        // Deteksi paket suara Bahasa Indonesia (id-ID)
+        function detectIndonesianVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+
+            indonesianVoice = voices.find(v => v.lang.toLowerCase().includes('id-id')) ||
+                              voices.find(v => v.lang.toLowerCase().startsWith('id'));
+
+            const warningBanner = document.getElementById('voiceWarningBanner');
+            if (!indonesianVoice && warningBanner) {
+                warningBanner.classList.remove('hidden');
+            } else if (indonesianVoice && warningBanner) {
+                warningBanner.classList.add('hidden');
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = detectIndonesianVoice;
+            setTimeout(detectIndonesianVoice, 400);
+        }
+
+        // Kamus pemetaan fonetik suku kata bahasa Indonesia agar TTS tidak membacanya sebagai singkatan/bahasa Inggris
+        const INDONESIAN_SYLLABLE_PHONETICS = {
+            'a': 'aa',
+            'i': 'ii',
+            'o': 'oo',
+            'be': 'beh',
+            'do': 'doh',
+            'me': 'meh',
+            'pe': 'peh',
+            're': 'reh',
+            'se': 'seh',
+            'te': 'teh',
+            'ke': 'keh',
+            'je': 'jeh',
+            'de': 'deh',
+            'ne': 'neh',
+            'le': 'leh',
+            'ro': 'roh',
+            'so': 'soh',
+            'po': 'poh',
+            'bo': 'boh',
+            'go': 'goh',
+            'mo': 'moh',
+            'ko': 'koh',
+            'to': 'toh',
+            'pel': 'pèl',
+            'ngun': 'ngun',
+            'nya': 'nya',
+            'nyi': 'nyi',
+            'ngai': 'ngai',
+            'ngin': 'ngin',
+            'puz': 'paz',
+            'zle': 'zel',
+            'in': 'in',
+            'an': 'an',
+            'is': 'is',
+            'un': 'un'
+        };
+
+        function getIndonesianPhonetic(syllable) {
+            const lower = syllable.toLowerCase().trim();
+            return INDONESIAN_SYLLABLE_PHONETICS[lower] || lower;
+        }
+
+        function speakText(text, rate = 0.88) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = rate;
+                utterance.pitch = 1.08;
+
+                if (!indonesianVoice) detectIndonesianVoice();
+                if (indonesianVoice) {
+                    utterance.voice = indonesianVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
+        }
+
+        function speakSyllable(syllableText) {
+            playTone('tap');
+            const phonetic = getIndonesianPhonetic(syllableText);
+            speakText(phonetic, 0.80);
+        }
+
+        function speakWordOnly() {
+            const current = gameState.deck[gameState.currentIndex];
+            if (!current) return;
+            playTone('tap');
+            speakText(current.word, 0.86);
+        }
+
+        function speakCurrentWordAndSentence() {
+            const current = gameState.deck[gameState.currentIndex];
+            if (!current) return;
+            playTone('tap');
+            speakText(`${current.word}. ${current.sentence}`, 0.88);
+        }
+
+        function speakSyllablesSequentially() {
+            const current = gameState.deck[gameState.currentIndex];
+            if (!current) return;
+            playTone('tap');
+            const phoneticSyllables = current.syllables.map(s => getIndonesianPhonetic(s)).join(', ');
+            speakText(`${phoneticSyllables}... ${current.word}`, 0.82);
+        }
+
+        function speakCurrentStoryScene() {
+            if (!gameState.currentStory) return;
+            const scene = gameState.currentStory.scenes[gameState.storySceneIndex];
+            if (!scene) return;
+            playTone('tap');
+            const fullSentence = `${scene.prefix} ${scene.targetWord} ${scene.suffix}`;
+            speakText(fullSentence, 0.88);
+        }
+
+        // ==========================================
+        // 6. NAVIGASI LAYAR & PEMBARUAN PROGRES
+        // ==========================================
+        function showScreen(screenId) {
+            ['screenHome', 'screenGame', 'screenStory', 'screenComplete'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+
+            const btnHome = document.getElementById('btnHome');
+            const starCounter = document.getElementById('starCounter');
+            if (screenId === 'screenHome') {
+                btnHome.classList.add('hidden');
+                starCounter.classList.add('hidden');
+                updateHomeProgressBadges();
+            } else {
+                btnHome.classList.remove('hidden');
+                starCounter.classList.remove('hidden');
+            }
+        }
+
+        function updateHomeProgressBadges() {
+            const categories = ['rumah', 'sekolah', 'kesehatan', 'bermain', 'alam'];
+            categories.forEach(cat => {
+                const catWords = VOCABULARY.filter(v => v.category === cat);
+                const solvedCount = catWords.filter(v => gameState.solvedCards.has(v.id)).length;
+                const badgeEl = document.getElementById(`badge-${cat}`);
+                if (badgeEl) {
+                    badgeEl.textContent = `${solvedCount}/${catWords.length}`;
+                }
+            });
+
+            const allBadge = document.getElementById('badge-semua');
+            if (allBadge) {
+                allBadge.textContent = `${gameState.solvedCards.size}/${VOCABULARY.length}`;
+            }
+
+            renderStoryMenuCards();
+        }
+
+        function setGameMode(mode) {
+            playTone('tap');
+            gameState.mode = mode;
+
+            const btnRead = document.getElementById('selectModeRead');
+            const btnQuiz = document.getElementById('selectModeQuiz');
+            const btnStory = document.getElementById('selectModeStory');
+
+            const activeBase = 'py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-base transition-all text-ink shadow-sm border-2 flex flex-col sm:flex-row items-center justify-center gap-1';
+            const inactiveBase = 'py-2.5 px-2 rounded-2xl font-display font-semibold text-xs sm:text-base transition-all bg-transparent text-inkLight hover:bg-stone-100 border-2 border-transparent flex flex-col sm:flex-row items-center justify-center gap-1';
+
+            btnRead.className = mode === 'read' ? `${activeBase} bg-softBlue border-sky-300` : inactiveBase;
+            btnQuiz.className = mode === 'quiz' ? `${activeBase} bg-softPink border-rose-300` : inactiveBase;
+            btnStory.className = mode === 'story' ? `${activeBase} bg-softLavender border-purple-300` : inactiveBase;
+
+            const catGrid = document.getElementById('homeCategoryGrid');
+            const storyGrid = document.getElementById('homeStoryGrid');
+
+            if (mode === 'story') {
+                catGrid.classList.add('hidden');
+                storyGrid.classList.remove('hidden');
+                storyGrid.classList.add('grid');
+                renderStoryMenuCards();
+            } else {
+                storyGrid.classList.add('hidden');
+                storyGrid.classList.remove('grid');
+                catGrid.classList.remove('hidden');
+            }
+        }
+
+        function renderStoryMenuCards() {
+            const grid = document.getElementById('homeStoryGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            STORIES.forEach((story, idx) => {
+                const isDone = gameState.completedStories.has(story.id);
+                const card = document.createElement('button');
+                card.className = `btn-bounce ${story.badgeColor} border-2 border-white rounded-2xl p-3 shadow-btn flex items-center gap-3 text-left relative`;
+                card.onclick = () => startStory(idx);
+
+                card.innerHTML = `
+                    <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                        ${story.icon}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-display font-bold text-sm sm:text-base text-ink truncate">${story.title}</div>
+                        <div class="text-xs font-bold text-ink/70">${story.scenes.length} Adegan Cerita</div>
+                    </div>
+                    <span class="text-base shrink-0">${isDone ? '⭐' : '▶️'}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 7. LOGIKA MODE KATA (BACA & SUSUN SUKU KATA)
+        // ==========================================
+        const CATEGORY_LABELS = {
+            rumah: { text: '🏠 Di Rumah', bg: 'bg-softPeach' },
+            sekolah: { text: '🏫 Di Sekolah', bg: 'bg-softBlue' },
+            kesehatan: { text: '🧼 Sehat & Bersih', bg: 'bg-softMint' },
+            bermain: { text: '🧸 Bermain & Hobi', bg: 'bg-softPink' },
+            alam: { text: '🌻 Alam & Sekitar', bg: 'bg-softSage' },
+            semua: { text: '🌟 Semua 100 Kata', bg: 'bg-softLavender' }
+        };
+
+        function startCategory(category) {
+            initAudioContext();
+            playTone('tap');
+            gameState.category = category;
+            gameState.currentIndex = 0;
+
+            if (category === 'semua') {
+                gameState.deck = [...VOCABULARY].sort(() => Math.random() - 0.5);
+            } else {
+                gameState.deck = VOCABULARY.filter(item => item.category === category);
+            }
+
+            const catInfo = CATEGORY_LABELS[category] || CATEGORY_LABELS.rumah;
+            const badge = document.getElementById('categoryBadge');
+            badge.textContent = catInfo.text;
+            badge.className = `text-xs sm:text-sm font-bold px-3 py-1 rounded-full ${catInfo.bg} text-ink`;
+
+            showScreen('screenGame');
+            renderCurrentCard(true);
+        }
+
+        function restartCurrentActivity() {
+            if (gameState.mode === 'story' && gameState.currentStory) {
+                const idx = STORIES.findIndex(s => s.id === gameState.currentStory.id);
+                startStory(idx >= 0 ? idx : 0);
+            } else {
+                startCategory(gameState.category);
+            }
+        }
+
+        function goHome() {
+            playTone('tap');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            showScreen('screenHome');
+        }
+
+        function toggleQuickMode() {
+            playTone('tap');
+            gameState.mode = gameState.mode === 'read' ? 'quiz' : 'read';
+            renderCurrentCard(false);
+        }
+
+        function prevCard() {
+            if (gameState.currentIndex > 0) {
+                playTone('tap');
+                gameState.currentIndex--;
+                renderCurrentCard(true);
+            }
+        }
+
+        function nextCard() {
+            playTone('tap');
+            if (gameState.currentIndex < gameState.deck.length - 1) {
+                gameState.currentIndex++;
+                renderCurrentCard(true);
+            } else {
+                document.getElementById('completeTitle').textContent = 'Hebat Sekali!';
+                document.getElementById('completeSubtitle').textContent = 'Kamu sudah menyelesaikan semua kata pada tema ini!';
+                document.getElementById('finalStarCount').textContent = gameState.stars;
+                showScreen('screenComplete');
+                playTone('success');
+                launchConfetti();
+                speakText('Hebat sekali! Kamu sudah menyelesaikan semua kata pada tema ini!', 0.9);
+            }
+        }
+
+        function renderCurrentCard(autoSpeak = false) {
+            const current = gameState.deck[gameState.currentIndex];
+            if (!current) return;
+
+            const total = gameState.deck.length;
+            const currentNum = gameState.currentIndex + 1;
+            document.getElementById('progressText').textContent = `${currentNum} / ${total}`;
+            document.getElementById('progressBar').style.width = `${(currentNum / total) * 100}%`;
+
+            const btnPrev = document.getElementById('btnPrev');
+            if (gameState.currentIndex === 0) {
+                btnPrev.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                btnPrev.classList.remove('opacity-40', 'pointer-events-none');
+            }
+
+            const illBox = document.getElementById('illustrationBox');
+            illBox.innerHTML = current.svg;
+            illBox.classList.remove('animate-pop');
+            void illBox.offsetWidth;
+            illBox.classList.add('animate-pop');
+
+            const quickLabel = document.getElementById('quickModeLabel');
+            const areaRead = document.getElementById('areaReadMode');
+            const areaQuiz = document.getElementById('areaQuizMode');
+
+            if (gameState.mode === 'read') {
+                quickLabel.textContent = 'Main Kuis';
+                areaRead.classList.remove('hidden');
+                areaRead.classList.add('flex');
+                areaQuiz.classList.add('hidden');
+                areaQuiz.classList.remove('flex');
+                renderReadMode(current);
+
+                if (autoSpeak) {
+                    setTimeout(() => speakWordOnly(), 250);
+                }
+            } else {
+                quickLabel.textContent = 'Mode Baca';
+                areaQuiz.classList.remove('hidden');
+                areaQuiz.classList.add('flex');
+                areaRead.classList.add('hidden');
+                areaRead.classList.remove('flex');
+                setupQuizMode(current);
+
+                if (autoSpeak) {
+                    setTimeout(() => speakText(`Susun kata: ${current.word}`, 0.86), 250);
+                }
+            }
+        }
+
+        function renderReadMode(item) {
+            const container = document.getElementById('syllableButtonsContainer');
+            container.innerHTML = '';
+
+            // Sesuaikan ukuran huruf jika suku kata berjumlah 4-5 (seperti o-lah-ra-ga / se-pe-da-ro-da)
+            const isLongWord = item.syllables.length >= 4;
+            const sizeClasses = isLongWord
+                ? 'text-2xl sm:text-4xl px-4 py-3 sm:px-5 sm:py-4'
+                : 'text-3xl sm:text-5xl px-6 py-4 sm:px-8 sm:py-5';
+
+            item.syllables.forEach((syl, idx) => {
+                const colorTheme = SYLLABLE_COLORS[idx % SYLLABLE_COLORS.length];
+                const btn = document.createElement('button');
+                btn.className = `btn-bounce ${colorTheme.bg} ${colorTheme.border} ${colorTheme.text} border-4 font-display font-bold ${sizeClasses} rounded-3xl shadow-btn tracking-wide animate-pop`;
+                btn.style.animationDelay = `${idx * 0.07}s`;
+                btn.textContent = syl;
+                btn.onclick = () => {
+                    btn.classList.remove('animate-pop');
+                    void btn.offsetWidth;
+                    btn.classList.add('animate-pop');
+                    speakSyllable(syl);
+                };
+                container.appendChild(btn);
+
+                if (idx < item.syllables.length - 1) {
+                    const dash = document.createElement('span');
+                    dash.className = 'font-display font-bold text-xl sm:text-3xl text-inkLight/60';
+                    dash.textContent = '·';
+                    container.appendChild(dash);
+                }
+            });
+
+            document.getElementById('fullWordDisplay').textContent = item.syllables.join('-');
+            document.getElementById('sentenceDisplay').textContent = `"${item.sentence}"`;
+        }
+
+        function getDistractorSyllables(excludeSyllables, count = 2) {
+            const pool = VOCABULARY
+                .flatMap(v => v.syllables)
+                .filter(s => !excludeSyllables.includes(s) && s.length >= 2);
+            const unique = [...new Set(pool)].sort(() => Math.random() - 0.5);
+            return unique.slice(0, count);
+        }
+
+        function setupQuizMode(item) {
+            gameState.isQuizLocked = false;
+            gameState.quizSlots = new Array(item.syllables.length).fill(null);
+
+            const distractorCount = item.syllables.length >= 4 ? 1 : 2;
+            const selectedDistractors = getDistractorSyllables(item.syllables, distractorCount);
+
+            const rawChoices = [
+                ...item.syllables.map((text, i) => ({ id: `ans-${i}-${Math.random()}`, text })),
+                ...selectedDistractors.map((text, i) => ({ id: `dist-${i}-${Math.random()}`, text }))
+            ];
+
+            gameState.quizChoices = rawChoices.sort(() => Math.random() - 0.5).map(c => ({
+                ...c,
+                used: false
+            }));
+
+            document.getElementById('quizHintSentence').textContent = `"${item.sentence}"`;
+            document.getElementById('quizInstruction').textContent = 'Ketuk suku kata di bawah untuk menyusun kata! 🧩';
+            document.getElementById('quizInstruction').className = 'text-xs sm:text-sm font-bold text-inkLight uppercase tracking-wider';
+
+            renderQuizUI();
+        }
+
+        function renderQuizUI() {
+            const slotsContainer = document.getElementById('quizSlotsContainer');
+            const choicesContainer = document.getElementById('quizChoicesContainer');
+
+            slotsContainer.innerHTML = '';
+            choicesContainer.innerHTML = '';
+
+            gameState.quizSlots.forEach((slotItem, slotIdx) => {
+                const slotBtn = document.createElement('button');
+                if (slotItem) {
+                    const colorTheme = SYLLABLE_COLORS[slotIdx % SYLLABLE_COLORS.length];
+                    slotBtn.className = `btn-bounce ${colorTheme.bg} ${colorTheme.border} border-3 font-display font-bold text-xl sm:text-3xl px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-sm text-ink animate-pop`;
+                    slotBtn.textContent = slotItem.text;
+                    slotBtn.onclick = () => removeFromSlot(slotIdx);
+                } else {
+                    slotBtn.className = 'w-16 h-12 sm:w-22 sm:h-15 rounded-2xl border-2 border-dashed border-stone-300 bg-white/80 flex items-center justify-center text-stone-300 font-display font-bold text-lg';
+                    slotBtn.textContent = `${slotIdx + 1}`;
+                }
+                slotsContainer.appendChild(slotBtn);
+            });
+
+            gameState.quizChoices.forEach((choice, choiceIdx) => {
+                const choiceBtn = document.createElement('button');
+                if (choice.used) {
+                    choiceBtn.className = 'bg-stone-100 border-2 border-stone-200 text-transparent font-display font-bold text-xl sm:text-3xl px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl pointer-events-none opacity-40';
+                    choiceBtn.textContent = choice.text;
+                } else {
+                    choiceBtn.className = 'btn-bounce bg-white hover:bg-softYellow/40 border-2 border-stone-300 text-ink font-display font-bold text-xl sm:text-3xl px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-btn';
+                    choiceBtn.textContent = choice.text;
+                    choiceBtn.onclick = () => placeChoiceToSlot(choiceIdx);
+                }
+                choicesContainer.appendChild(choiceBtn);
+            });
+        }
+
+        function placeChoiceToSlot(choiceIdx) {
+            if (gameState.isQuizLocked) return;
+
+            const emptySlotIdx = gameState.quizSlots.findIndex(s => s === null);
+            if (emptySlotIdx === -1) return;
+
+            const chosen = gameState.quizChoices[choiceIdx];
+            chosen.used = true;
+            gameState.quizSlots[emptySlotIdx] = chosen;
+
+            speakSyllable(chosen.text);
+            renderQuizUI();
+
+            if (!gameState.quizSlots.includes(null)) {
+                checkQuizAnswer();
+            }
+        }
+
+        function removeFromSlot(slotIdx) {
+            if (gameState.isQuizLocked) return;
+            const slotItem = gameState.quizSlots[slotIdx];
+            if (!slotItem) return;
+
+            playTone('tap');
+            const choiceObj = gameState.quizChoices.find(c => c.id === slotItem.id);
+            if (choiceObj) choiceObj.used = false;
+            gameState.quizSlots[slotIdx] = null;
+
+            renderQuizUI();
+        }
+
+        function checkQuizAnswer() {
+            const current = gameState.deck[gameState.currentIndex];
+            // Bandingkan suku kata tergabung atau kata tanpa spasi
+            const userJoined = gameState.quizSlots.map(s => s.text).join('');
+            const targetJoined = current.syllables.join('');
+            const slotsContainer = document.getElementById('quizSlotsContainer');
+            const instruction = document.getElementById('quizInstruction');
+
+            if (userJoined === targetJoined) {
+                gameState.isQuizLocked = true;
+                playTone('success');
+                launchConfetti();
+
+                instruction.textContent = `🎉 Benar! Ini dibaca "${current.word}"`;
+                instruction.className = 'text-sm sm:text-base font-display font-bold text-emerald-600 animate-pop';
+
+                if (!gameState.solvedCards.has(current.id)) {
+                    gameState.solvedCards.add(current.id);
+                    gameState.stars += 1;
+                    document.getElementById('starCountText').textContent = gameState.stars;
+                }
+
+                setTimeout(() => {
+                    speakText(`Pintar! ${current.word}`, 0.9);
+                }, 300);
+            } else {
+                gameState.isQuizLocked = true;
+                playTone('wrong');
+                slotsContainer.classList.add('animate-shake', 'border-rose-300', 'bg-rose-50/50');
+                instruction.textContent = 'Coba susun lagi ya, kamu pasti bisa! 💪';
+                instruction.className = 'text-xs sm:text-sm font-bold text-rose-500';
+
+                setTimeout(() => {
+                    slotsContainer.classList.remove('animate-shake', 'border-rose-300', 'bg-rose-50/50');
+                    gameState.quizSlots = gameState.quizSlots.map(() => null);
+                    gameState.quizChoices.forEach(c => c.used = false);
+                    gameState.isQuizLocked = false;
+                    renderQuizUI();
+                }, 850);
+            }
+        }
+
+        // ==========================================
+        // 8. LOGIKA MODE CERITA PENDEK (SUSUN SUKU KATA)
+        // ==========================================
+        function startStory(storyIndex) {
+            initAudioContext();
+            playTone('tap');
+            const story = STORIES[storyIndex];
+            if (!story) return;
+
+            gameState.mode = 'story';
+            gameState.currentStory = story;
+            gameState.storySceneIndex = 0;
+
+            document.getElementById('storyTitleBadge').textContent = `${story.icon} ${story.title}`;
+            showScreen('screenStory');
+            setupStoryScene(true);
+        }
+
+        function prevStoryScene() {
+            if (gameState.storySceneIndex > 0) {
+                playTone('tap');
+                gameState.storySceneIndex--;
+                setupStoryScene(true);
+            }
+        }
+
+        function nextStoryScene() {
+            if (!gameState.currentStory) return;
+            playTone('tap');
+
+            if (gameState.storySceneIndex < gameState.currentStory.scenes.length - 1) {
+                gameState.storySceneIndex++;
+                setupStoryScene(true);
+            } else {
+                // Selesai 1 Cerita Pendek!
+                if (!gameState.completedStories.has(gameState.currentStory.id)) {
+                    gameState.completedStories.add(gameState.currentStory.id);
+                    gameState.stars += 3; // Bonus 3 bintang menyelesaikan cerita
+                    document.getElementById('starCountText').textContent = gameState.stars;
+                }
+
+                document.getElementById('completeTitle').textContent = 'Cerita Selesai! 📚';
+                document.getElementById('completeSubtitle').textContent = `Kamu hebat menyelesaikan cerita "${gameState.currentStory.title}"!`;
+                document.getElementById('finalStarCount').textContent = gameState.stars;
+                showScreen('screenComplete');
+                playTone('success');
+                launchConfetti();
+                speakText(`Luar biasa! Kamu telah menyelesaikan cerita ${gameState.currentStory.title}!`, 0.9);
+            }
+        }
+
+        function setupStoryScene(autoSpeak = false) {
+            const story = gameState.currentStory;
+            const scene = story.scenes[gameState.storySceneIndex];
+            if (!scene) return;
+
+            const totalScenes = story.scenes.length;
+            const stepNum = gameState.storySceneIndex + 1;
+
+            document.getElementById('storyStepText').textContent = `Adegan ${stepNum} / ${totalScenes}`;
+            document.getElementById('storyProgressBar').style.width = `${(stepNum / totalScenes) * 100}%`;
+
+            // Tombol sebelumnya & label tombol lanjut
+            const btnPrev = document.getElementById('btnStoryPrev');
+            if (gameState.storySceneIndex === 0) {
+                btnPrev.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                btnPrev.classList.remove('opacity-40', 'pointer-events-none');
+            }
+
+            const nextLabel = document.getElementById('btnStoryNextLabel');
+            nextLabel.textContent = stepNum === totalScenes ? 'Selesai Cerita' : 'Adegan Lanjut';
+
+            // Render Ilustrasi Adegan
+            const illBox = document.getElementById('storyIllustrationBox');
+            illBox.innerHTML = scene.svg;
+            illBox.classList.remove('animate-pop');
+            void illBox.offsetWidth;
+            illBox.classList.add('animate-pop');
+
+            // Siapkan slot & pilihan suku kata
+            gameState.isStoryLocked = false;
+            gameState.storySlots = new Array(scene.syllables.length).fill(null);
+
+            const distractors = getDistractorSyllables(scene.syllables, 2);
+            const rawChoices = [
+                ...scene.syllables.map((text, i) => ({ id: `st-ans-${i}-${Math.random()}`, text })),
+                ...distractors.map((text, i) => ({ id: `st-dist-${i}-${Math.random()}`, text }))
+            ];
+
+            gameState.storyChoices = rawChoices.sort(() => Math.random() - 0.5).map(c => ({
+                ...c,
+                used: false
+            }));
+
+            const instruction = document.getElementById('storyInstruction');
+            instruction.textContent = 'Ketuk suku kata untuk melengkapi cerita! ✨';
+            instruction.className = 'text-xs sm:text-sm font-bold text-inkLight uppercase tracking-wider mb-2';
+
+            renderStorySceneUI();
+
+            if (autoSpeak) {
+                setTimeout(() => {
+                    speakText(`${scene.prefix} ... ${scene.suffix}`, 0.88);
+                }, 250);
+            }
+        }
+
+        function renderStorySceneUI() {
+            const scene = gameState.currentStory.scenes[gameState.storySceneIndex];
+            const sentenceBox = document.getElementById('storySentenceBox');
+            const choicesContainer = document.getElementById('storyChoicesContainer');
+
+            sentenceBox.innerHTML = '';
+            choicesContainer.innerHTML = '';
+
+            // 1. Teks awalan kalimat
+            if (scene.prefix) {
+                const preSpan = document.createElement('span');
+                preSpan.textContent = scene.prefix;
+                sentenceBox.appendChild(preSpan);
+            }
+
+            // 2. Wadah inline slot suku kata di dalam kalimat cerita
+            const inlineSlotGroup = document.createElement('span');
+            inlineSlotGroup.id = 'storyInlineSlotGroup';
+            inlineSlotGroup.className = 'inline-flex flex-wrap items-center justify-center gap-1.5 px-2 py-1 rounded-2xl bg-white border-2 border-dashed border-purple-300';
+
+            gameState.storySlots.forEach((slotItem, slotIdx) => {
+                const slotBtn = document.createElement('button');
+                if (slotItem) {
+                    const colorTheme = SYLLABLE_COLORS[slotIdx % SYLLABLE_COLORS.length];
+                    slotBtn.className = `btn-bounce ${colorTheme.bg} ${colorTheme.border} border-2 font-display font-bold text-lg sm:text-2xl px-3 py-1 rounded-xl text-ink animate-pop`;
+                    slotBtn.textContent = slotItem.text;
+                    slotBtn.onclick = () => removeStorySlot(slotIdx);
+                } else {
+                    slotBtn.className = 'w-12 h-9 sm:w-14 sm:h-11 rounded-xl border-2 border-dashed border-stone-300 bg-cream flex items-center justify-center text-stone-400 text-sm font-bold';
+                    slotBtn.textContent = '?';
+                }
+                inlineSlotGroup.appendChild(slotBtn);
+            });
+            sentenceBox.appendChild(inlineSlotGroup);
+
+            // 3. Teks akhiran kalimat
+            if (scene.suffix) {
+                const sufSpan = document.createElement('span');
+                sufSpan.textContent = scene.suffix;
+                sentenceBox.appendChild(sufSpan);
+            }
+
+            // 4. Tombol pilihan potongan suku kata
+            gameState.storyChoices.forEach((choice, choiceIdx) => {
+                const choiceBtn = document.createElement('button');
+                if (choice.used) {
+                    choiceBtn.className = 'bg-stone-100 border-2 border-stone-200 text-transparent font-display font-bold text-xl sm:text-3xl px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl pointer-events-none opacity-40';
+                    choiceBtn.textContent = choice.text;
+                } else {
+                    choiceBtn.className = 'btn-bounce bg-white hover:bg-softLavender/30 border-2 border-stone-300 text-ink font-display font-bold text-xl sm:text-3xl px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-btn';
+                    choiceBtn.textContent = choice.text;
+                    choiceBtn.onclick = () => placeStoryChoice(choiceIdx);
+                }
+                choicesContainer.appendChild(choiceBtn);
+            });
+        }
+
+        function placeStoryChoice(choiceIdx) {
+            if (gameState.isStoryLocked) return;
+
+            const emptyIdx = gameState.storySlots.findIndex(s => s === null);
+            if (emptyIdx === -1) return;
+
+            const chosen = gameState.storyChoices[choiceIdx];
+            chosen.used = true;
+            gameState.storySlots[emptyIdx] = chosen;
+
+            speakSyllable(chosen.text);
+            renderStorySceneUI();
+
+            if (!gameState.storySlots.includes(null)) {
+                checkStoryAnswer();
+            }
+        }
+
+        function removeStorySlot(slotIdx) {
+            if (gameState.isStoryLocked) return;
+            const slotItem = gameState.storySlots[slotIdx];
+            if (!slotItem) return;
+
+            playTone('tap');
+            const choiceObj = gameState.storyChoices.find(c => c.id === slotItem.id);
+            if (choiceObj) choiceObj.used = false;
+            gameState.storySlots[slotIdx] = null;
+
+            renderStorySceneUI();
+        }
+
+        function checkStoryAnswer() {
+            const scene = gameState.currentStory.scenes[gameState.storySceneIndex];
+            const userJoined = gameState.storySlots.map(s => s.text).join('');
+            const targetJoined = scene.syllables.join('');
+            const slotGroup = document.getElementById('storyInlineSlotGroup');
+            const instruction = document.getElementById('storyInstruction');
+
+            if (userJoined === targetJoined) {
+                gameState.isStoryLocked = true;
+                playTone('success');
+                launchConfetti();
+
+                if (slotGroup) {
+                    slotGroup.classList.remove('border-dashed', 'border-purple-300');
+                    slotGroup.classList.add('border-solid', 'border-emerald-400', 'bg-emerald-50/70');
+                }
+
+                instruction.textContent = `🎉 Bagus! "${scene.prefix} ${scene.targetWord} ${scene.suffix}"`;
+                instruction.className = 'text-xs sm:text-sm font-display font-bold text-emerald-600 animate-pop mb-2';
+
+                gameState.stars += 1;
+                document.getElementById('starCountText').textContent = gameState.stars;
+
+                setTimeout(() => {
+                    speakCurrentStoryScene();
+                }, 350);
+            } else {
+                gameState.isStoryLocked = true;
+                playTone('wrong');
+                if (slotGroup) {
+                    slotGroup.classList.add('animate-shake', 'border-rose-400', 'bg-rose-50');
+                }
+                instruction.textContent = 'Belum tepat, yuk coba susun lagi! 💪';
+                instruction.className = 'text-xs sm:text-sm font-bold text-rose-500 mb-2';
+
+                setTimeout(() => {
+                    gameState.storySlots = gameState.storySlots.map(() => null);
+                    gameState.storyChoices.forEach(c => c.used = false);
+                    gameState.isStoryLocked = false;
+                    renderStorySceneUI();
+                }, 850);
+            }
+        }
+
+        // ==========================================
+        // 9. EFEK KONFETI / BINTANG PERAYAAN (CANVAS)
+        // ==========================================
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+
+        function launchConfetti() {
+            resizeConfettiCanvas();
+            const colors = ['#A8D8EA', '#FFAAA5', '#B8E0D2', '#FFD3B6', '#FFF3B0', '#D4C1EC'];
+            for (let i = 0; i < 45; i++) {
+                particles.push({
+                    x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+                    y: confettiCanvas.height * 0.45,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: -Math.random() * 10 - 4,
+                    size: Math.random() * 8 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 10,
+                    alpha: 1
+                });
+            }
+            if (!animationFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35; // Gravitasi lembut
+                p.rotation += p.vRot;
+                p.alpha -= 0.015;
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.roundRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7, 3);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            particles = particles.filter(p => p.alpha > 0);
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animationFrameId = null;
+            }
+        }
+
+        // Inisialisasi saat halaman selesai dimuat
+        window.onload = function () {
+            resizeConfettiCanvas();
+            detectIndonesianVoice();
+            updateHomeProgressBadges();
+            showScreen('screenHome');
+        };
+    </script>
+</body>
+</html>
